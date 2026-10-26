@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
 import logo from "../../assets/img/elorion_logo_transparent.png";
+import "./login.css";
 
 export function RegisterView() {
   return (
-    <section id="register-view" className="register-view hero-img">
+    <section id="register-view" className="login-view">
       <div className="container-md">
         <form
           className="login-form"

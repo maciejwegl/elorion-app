@@ -1,0 +1,221 @@
+/* Sidebar styles */
+
+.sidebar {
+  width: 100%;
+  height: 62px;
+  background: linear-gradient(
+    180deg,
+    rgba(246, 244, 241, 0.8),
+    rgba(236, 226, 206, 0.7)
+  );
+
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  z-index: 1000;
+  bottom: 0;
+  left: 0;
+  position: fixed;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
+  box-shadow: var(--shadow-basic);
+  transition: transform 0.3s ease;
+
+  @media (min-width: 660px) and (min-height: 500px) {
+    height: 100vh;
+    width: var(--sidebar-collapsed);
+    border-top-left-radius: 0;
+    border-bottom-right-radius: var(--radius-lg);
+    transition: width 0.2s ease;
+  }
+}
+
+.sidebar.sidebar--opened {
+  width: var(--sidebar-expanded);
+  inset: 0;
+}
+
+.navbar {
+  width: 100%;
+  height: 100%;
+
+  @media (min-width: 660px) and (min-height: 500px) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+.sidebar .btn-wrapper {
+  width: 100%;
+  display: none;
+  justify-content: center;
+
+  @media (min-width: 660px) and (min-height: 500px) {
+    display: flex;
+    justify-content: flex-end;
+    flex: 0 0 8rem;
+  }
+}
+
+.btn-toggler {
+  width: var(--sidebar-collapsed);
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-top-right-radius: var(--radius-lg);
+  transition: all 0.2s ease;
+  opacity: 0;
+
+  @media (min-width: 790px) {
+    opacity: 1;
+  }
+}
+
+.btn-toggler:hover svg {
+  transform: scale(0.9);
+  transform: translateX(2px);
+  fill: var(--action-hov-bg);
+}
+
+.btn-toggler svg {
+  width: 40%;
+  fill: var(--color-dark);
+  transition:
+    fill 0.2s ease,
+    transform 0.2s ease;
+}
+
+.sidebar--opened .btn-toggler svg {
+  transform: rotate(180deg);
+}
+
+.nav-logo {
+  width: 100%;
+  display: none;
+
+  @media (min-width: 660px) and (min-height: 500px) {
+    display: grid;
+    place-items: center;
+    flex: 0 0 10rem;
+  }
+}
+
+.nav-logo a {
+  display: inline-block;
+  width: 4rem;
+  transition:
+    width 0.3s ease,
+    color 0.3s ease;
+}
+
+.nav-logo a img {
+  width: 100%;
+}
+
+.nav-menu {
+  width: 100%;
+  height: 100%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: space-around;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  @media (min-width: 660px) and (min-height: 500px) {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 1rem;
+    overflow-y: auto;
+    flex: 1 1 auto;
+    padding-top: 8rem;
+  }
+}
+
+.nav-menu::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-menu li {
+  width: 5rem;
+  height: 100%;
+  display: flex;
+  font-size: var(--fs-body-lg);
+  flex-shrink: 0;
+  transition:
+    width 0.3s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    padding-left 0.3s ease;
+
+  @media (min-width: 330px) {
+    width: 6rem;
+  }
+
+  @media (min-width: 395px) {
+    width: 6.5rem;
+  }
+
+  @media (min-width: 660px) {
+    height: 7rem;
+  }
+}
+
+.nav-menu li:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  box-shadow: var(--shadow-basic);
+}
+
+.nav-menu li:active .nav-link,
+.nav-menu li:focus .nav-link,
+.nav-menu li:target .nav-link,
+.nav-menu li:focus-visible .nav-link,
+.nav-menu li .nav-link.active {
+  color: var(--action-hov-bg);
+}
+
+.nav-menu li .nav-link {
+  width: 100%;
+  height: 100%;
+  /* color: var(--color-white); */
+  color: black;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.menu-text {
+  display: none;
+  font-size: var(--fs-small);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.sidebar.sidebar--opened .nav-menu li .nav-link {
+  justify-content: flex-start;
+  width: 8rem;
+}
+
+.sidebar.sidebar--opened .menu-text {
+  display: inline;
+  opacity: 1;
+}
+
+.sidebar.sidebar--opened .nav-logo a {
+  width: 8rem;
+}
+
+.sidebar.sidebar--opened .nav-menu li {
+  width: 100%;
+  padding-left: 4rem;
+}
