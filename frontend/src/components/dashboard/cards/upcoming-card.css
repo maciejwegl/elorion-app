@@ -1,0 +1,149 @@
+.upcoming-payments .operations-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.upcoming-payments .operation-group {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.upcoming-payments .operation-date {
+  padding: 0 0.6rem;
+  color: var(--color-text-muted);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+}
+
+.upcoming-payments .operation-list {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.upcoming-payments .operation-row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    clamp(3rem, 10%, 4rem)
+    clamp(9rem, 28%, 12rem);
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-width: 0;
+  padding: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-light);
+}
+
+.upcoming-payments .operation-info,
+.upcoming-payments .operation-info-wrapper {
+  min-width: 0;
+}
+
+.upcoming-payments .operation-info-logo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.upcoming-payments .operation-counterparty {
+  display: block;
+  overflow: hidden;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upcoming-payments .operation-title,
+.upcoming-payments .operation-type {
+  font-size: var(--fs-small);
+}
+
+.upcoming-payments .operation-type {
+  display: none;
+  color: var(--color-text-muted);
+}
+
+.upcoming-payments .operation-category {
+  display: grid;
+  place-items: center;
+}
+
+.upcoming-payments .operation-category-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-round);
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--category-color);
+}
+
+.upcoming-payments .operation-category-icon svg {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.upcoming-payments .operation-logo {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: var(--radius-round);
+}
+
+.upcoming-payments .operation-logo img {
+  max-width: 90%;
+  max-height: 90%;
+  object-fit: contain;
+}
+
+.upcoming-payments .operation-amount {
+  font-weight: var(--fw-semibold);
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (min-width: 350px) {
+  .upcoming-payments .operation-logo {
+    width: 3rem;
+    height: 3rem;
+  }
+}
+
+@media (min-width: 520px) {
+  .upcoming-payments .operation-row {
+    grid-template-columns:
+      minmax(0, 1fr)
+      auto
+      clamp(3rem, 10%, 4rem)
+      clamp(9rem, 20%, 12rem);
+  }
+
+  .upcoming-payments .operation-type {
+    display: block;
+  }
+}
+
+@media (min-width: 1100px) {
+  .upcoming-payments .operation-row {
+    grid-template-columns:
+      minmax(0, 1fr)
+      clamp(3rem, 10%, 4rem)
+      clamp(9rem, 28%, 12rem);
+  }
+
+  .upcoming-payments .operation-type {
+    display: none;
+  }
+}

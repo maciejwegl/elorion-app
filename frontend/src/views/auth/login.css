@@ -18,7 +18,8 @@
   }
 }
 
-.logo {
+.login-view .logo,
+.register-view .logo {
   width: 190px;
 }
 
@@ -87,7 +88,7 @@
 .login-actions-reset,
 .login-actions-register {
   margin-top: 2rem;
-  font-size: var(--fs-body);
+  font-size: var(--fs-small);
 }
 
 .login-actions .text-button {
@@ -100,16 +101,17 @@
   text-decoration: underline;
   cursor: pointer;
   transition: transform 0.3s ease;
+  font-size: var(--fs-small);
 }
 
 .login-actions .text-button:hover {
-  transform: scale(0.95);
+  transform: scale(0.98);
 }
 
 .error-text {
   padding-bottom: 2rem;
   color: var(--color-danger);
-  font-size: var(--fs-body);
+  font-size: var(--fs-small);
 }
 
 #login-view .error-text {
