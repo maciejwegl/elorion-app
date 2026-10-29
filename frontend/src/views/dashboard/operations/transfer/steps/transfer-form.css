@@ -1,0 +1,283 @@
+.transfer .form-group {
+  gap: 0;
+  padding-bottom: 1rem;
+}
+
+.transfer {
+  min-height: 80vh;
+  @media (min-width: 590px) {
+    padding: 2rem;
+  }
+}
+
+.operation-form {
+  padding: 3rem 0;
+}
+
+.operation-form .form-actions {
+  padding-top: 3rem;
+  justify-content: center;
+}
+
+.operation-form .square-btn {
+  padding: 0.4rem 4rem;
+}
+
+.direction {
+  display: grid;
+  place-items: center;
+
+  padding: 1rem;
+}
+
+.direction svg {
+  width: 3rem;
+  stroke: var(--text-card-muted);
+}
+
+.transfer .segmented-control__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 1rem 0.5rem;
+
+  @media (min-width: 330px) {
+    gap: 0.8rem;
+  }
+}
+.icon-wrapper {
+  --width: 2.2rem;
+  background: transparent;
+  width: var(--width);
+  height: var(--width);
+  border-radius: var(--radius-round);
+  display: none;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background 0.3s ease;
+
+  @media (min-width: 260px) {
+    display: grid;
+  }
+
+  @media (min-width: 370px) {
+    --width: calc(2rem * 1.3);
+  }
+}
+.icon-wrapper svg {
+  width: calc(var(--width) * 0.6);
+  height: calc(var(--width) * 0.6);
+  flex-shrink: 0;
+  stroke: var(--color-text-muted);
+}
+
+.transfer .segmented-control__button.is-active .icon-wrapper {
+  background: rgb(225, 224, 224);
+}
+
+.transfer .input-field input,
+.transfer .amount-card-box {
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  color: var(--text-card-primary);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: var(--shadow-btn);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.transfer .input-field input:focus,
+.transfer .input-field input:focus-visible,
+.transfer .amount-card-box:focus,
+.transfer .amount-card-box:focus-visible {
+  border-color: var(--color-brand);
+}
+
+/* AMOUNT FIELD */
+.amount-card-box {
+  background: var(--bg-input, var(--color-white));
+  border: 1px solid var(--color-border-strong);
+  border-radius: 14px;
+  padding: 1.5rem 3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.amount-card-box:focus-within {
+  border-color: var(--color-brand);
+}
+
+.amount-input-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.amount-input-centered {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-main, var(--text-card-primary));
+  letter-spacing: -0.02em;
+}
+
+.amount-input-centered::placeholder {
+  color: #4a4e58;
+}
+
+.adds-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+
+  @media (min-width: 750px) {
+    flex-direction: row;
+  }
+}
+
+.quick-amounts-inside {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.btn-quick-amount {
+  background: none;
+  border: 1px solid var(--color-border);
+  font-size: var(--fs-caption);
+  padding: 0.6rem 1.2rem;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: rgba(0, 0, 0, 0.18) 0px 2px 4px;
+}
+
+.btn-quick-amount:hover {
+  background: var(--color-accent-green);
+  color: var(--color-text-primary);
+}
+
+.btn-quick-amount:active {
+  transform: scale(0.96);
+}
+
+.available-funds-inside {
+  font-size: var(--fs-caption);
+  color: var(--text-card-muted);
+  text-align: center;
+}
+
+.available-funds-inside strong {
+  color: var(--text-card-muted);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-small);
+}
+
+/* INTERNAL / EXTARNAL PART TOGGLE */
+
+.transfer-recipient-option {
+  display: grid;
+  gap: 1rem;
+}
+/* --- RECIPIENT SEARCH FIELD --- */
+
+/* Wrapper dla inputa z przyciskiem akcji */
+.transfer .input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+/* Dopasowanie paddingu inputa wewnątrz wrappera, aby tekst nie nachodził na przycisk */
+.transfer .input-wrapper .input {
+  padding-right: 4.8rem;
+}
+
+/* Przycisk wyszukiwania zapisanych odbiorców */
+.transfer .btn-search-recipient {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 6rem;
+  width: 15%;
+  height: 100%;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-top-right-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
+  color: var(--text-card-primary);
+  box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.1s ease;
+}
+
+.transfer .btn-search-recipient:hover {
+  background-color: rgba(228, 234, 227, 0.4);
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
+.transfer .btn-search-recipient:focus-visible {
+  border-color: var(--color-brand);
+  outline: 1px solid var(--color-brand);
+  outline-offset: -2px;
+}
+
+.transfer .btn-search-recipient:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.transfer .btn-search-recipient svg {
+  width: 2rem;
+  height: 2rem;
+  stroke: currentColor;
+  flex-shrink: 0;
+}
+
+
+/* SWAP ACCOUNTS BUTTON */
+
+.btn-swap {
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.btn-swap:hover {
+  transform: scale(0.98);
+  transform: rotate(180deg);
+}
+
+.btn-swap:active,
+.btb-swap:focus,
+.btn-swap:focus-visible {
+  stroke: var(--color-brand);
+}
+
+.btn-swap.disabled:hover {
+  transform: none;
+}

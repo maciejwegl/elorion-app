@@ -1,0 +1,139 @@
+/* --- STEP 1: OFFER HERO CARD  --- */
+.loan-hero-card {
+  background: var(--color-white);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  padding: 1.8rem 2rem;
+  margin-bottom: 1.8rem;
+  box-shadow: var(--shadow-btn);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  position: relative;
+  overflow: hidden;
+}
+
+
+.loan-hero-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--color-brand);
+}
+
+.hero-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hero-label {
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-label);
+  font-weight: var(--fw-semibold);
+}
+
+.hero-badge {
+  background: rgba(12, 18, 28, 0.05);
+  color: var(--text-card-primary);
+  border: 1px solid var(--color-border-strong);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  padding: 0.3rem 0.9rem;
+  border-radius: var(--radius-lg);
+}
+
+.hero-amount-wrapper {
+  display: flex;
+  align-items: baseline;
+}
+
+.hero-amount-text {
+  font-size: var(--fs-h1);
+  font-family: var(--ff-secondary);
+  font-weight: var(--fw-semibold);
+  color: var(--text-card-primary);
+  letter-spacing: var(--ls-heading);
+}
+
+
+.offer-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.2rem;
+  margin-bottom: 1.8rem;
+}
+
+@media (max-width: 540px) {
+  .offer-specs-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.offer-spec-item {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  padding: 1.2rem 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.offer-spec-item:hover {
+  background: var(--color-white);
+  border-color: rgba(10, 10, 10, 0.15);
+}
+
+.spec-label {
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+.spec-value {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  color: var(--text-card-primary);
+  font-family: var(--ff-primary);
+}
+
+.spec-value.spec-highlight {
+  color: var(--text-card-primary);
+  font-weight: var(--fw-semibold);
+}
+
+/* --- BANKING RISK NOTICE --- */
+.banking-risk-notice {
+  background: rgba(245, 247, 248, 0.6);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  padding: 1.2rem 1.6rem;
+  margin-bottom: 1.8rem;
+}
+
+.risk-notice-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--text-card-primary);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  margin-bottom: 0.4rem;
+}
+
+.risk-notice-header svg {
+  stroke: var(--color-text-muted);
+}
+
+.risk-notice-text {
+  font-size: var(--fs-caption);
+  color: var(--text-card-muted);
+  line-height: 1.45;
+  margin: 0;
+}
