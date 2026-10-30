@@ -1,6 +1,53 @@
+import type {
+  DateRange,
+  SegmentedControlOption,
+  TransactionType,
+} from "../../../../components/shared/segmented-controls/SegmentedControls";
 import "./transaction-filters.css";
+import { useState } from "react";
+import { SegmentedControls } from "../../../../components/shared/segmented-controls/SegmentedControls";
+
+const transactionTypeOptions: SegmentedControlOption<TransactionType>[] = [
+  {
+    value: "all",
+    content: <>all</>,
+  },
+  {
+    value: "incomes",
+    content: <>incomes</>,
+  },
+  {
+    value: "expenses",
+    content: <>expenses</>,
+  },
+];
+
+const dateRangeOptions: SegmentedControlOption<DateRange>[] = [
+  {
+    value: "14 days",
+    content: <>14 days</>,
+  },
+  {
+    value: "30 days",
+    content: <>30 days</>,
+  },
+  {
+    value: "all",
+    content: <>all</>,
+  },
+];
 
 export function TransactionFilters() {
+  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [transactionType, setTransactionType] =
+    useState<TransactionType>("all");
+
+  const [dateRange, setDateRange] = useState<DateRange>("all");
+
+  function toggle() {
+    setIsOpen((prevIsOpen) => !prevIsOpen);
+  }
+
   return (
     <div className="card card-glass filter-panel">
       <div className="container-sm">
@@ -9,9 +56,12 @@ export function TransactionFilters() {
             type="button"
             className="btn-text"
             id="toggle-filters"
-            aria-expanded="false"
+            onClick={toggle}
+            aria-expanded={isOpen}
           >
-            <span id="toggle-filters-label">Open filters</span>
+            <span id="toggle-filters-label">
+              {isOpen ? "Close filters" : "Open filters"}
+            </span>
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="24"
@@ -22,6 +72,7 @@ export function TransactionFilters() {
               strokeWidth="1"
               strokeLinecap="round"
               strokeLinejoin="round"
+              className={isOpen ? "rotated" : ""}
             >
               <path d="M14 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
               <path d="M4 6l8 0" />
@@ -54,7 +105,7 @@ export function TransactionFilters() {
             </svg>
           </button>
         </div>
-        <div className="filters" id="filters">
+        <div className={`filters ${isOpen ? "is-open" : ""}`} id="filters">
           <div className="filters-content">
             <div className="filter-field by-account-type col1">
               <div className="select-wrapper">
@@ -85,35 +136,12 @@ export function TransactionFilters() {
             </div>
 
             <div className="filter-field by-transaction-type">
-              <div className="segmented-control">
-                <span className="segmented-control__indicator"></span>
-                <button
-                  className="segmented-control__button is-active"
-                  type="button"
-                  data-value="all"
-                  data-filter-kind="type"
-                >
-                  All
-                </button>
-
-                <button
-                  className="segmented-control__button"
-                  type="button"
-                  data-value="income"
-                  data-filter-kind="type"
-                >
-                  Incomes
-                </button>
-
-                <button
-                  className="segmented-control__button"
-                  type="button"
-                  data-value="expense"
-                  data-filter-kind="type"
-                >
-                  Expenses
-                </button>
-              </div>
+              <SegmentedControls
+                ariaLabel="Transaction type"
+                value={transactionType}
+                options={transactionTypeOptions}
+                onChange={setTransactionType}
+              />
             </div>
             <div className="filter-field by-amount col2">
               <div className="input-field">
@@ -137,35 +165,12 @@ export function TransactionFilters() {
               </div>
             </div>
             <div className="filter-field by-date">
-              <div className="segmented-control">
-                <span className="segmented-control__indicator"></span>
-                <button
-                  className="segmented-control__button is-active"
-                  type="button"
-                  data-value="14"
-                  data-filter-kind="date"
-                >
-                  14 days
-                </button>
-
-                <button
-                  className="segmented-control__button"
-                  type="button"
-                  data-value="30"
-                  data-filter-kind="date"
-                >
-                  30 days
-                </button>
-
-                <button
-                  className="segmented-control__button"
-                  type="button"
-                  data-value="90"
-                  data-filter-kind="date"
-                >
-                  90 days
-                </button>
-              </div>
+              <SegmentedControls
+                ariaLabel="Date range"
+                value={dateRange}
+                options={dateRangeOptions}
+                onChange={setDateRange}
+              />
             </div>
             <div className="filter-field by-custom-dates col2">
               <div className="input-field">

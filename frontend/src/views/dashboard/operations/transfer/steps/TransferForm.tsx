@@ -91,7 +91,6 @@ export function TransferForm() {
           data.accounts.find((account) => account.id !== primaryAccount?.id) ??
           null;
 
-        console.log(data);
         setAccountsData(data);
         setAccountFromId(primaryAccount?.id ?? null);
         setAccountToId(otherAccount?.id ?? null);
@@ -131,6 +130,10 @@ export function TransferForm() {
     }
 
     setAccountToId(selectedAccountId);
+  }
+
+  function handleSubmitTransfer() {
+    console.log("Submit transfer");
   }
 
   return (
@@ -274,7 +277,7 @@ export function TransferForm() {
               </div>
 
               <div className="input-field">
-                <label className="label" htmlFor="external-iban">
+                <label className="label" htmlFor="iban">
                   Account number (IBAN)
                 </label>
 
@@ -366,7 +369,11 @@ export function TransferForm() {
         </div>
 
         <div className="form-actions">
-          <button type="submit" className="operation-btn operation-btn--next">
+          <button
+            type="submit"
+            className="operation-btn operation-btn--next"
+            onClick={handleSubmitTransfer}
+          >
             <span>Submit</span>
             <svg
               xmlns="http://www.w3.org/2000/svg"

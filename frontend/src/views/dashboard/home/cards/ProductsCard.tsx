@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ProductSlider } from "../product-slider/ProductSlider";
+import { ProductSlider } from "../../../../components/dashboard/product-slider/ProductSlider";
 import "./products-card.css";
 
 export function ProductsCard() {

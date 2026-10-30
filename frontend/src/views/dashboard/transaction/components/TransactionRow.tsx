@@ -1,0 +1,88 @@
+import type { CSSProperties } from "react";
+import type { Transaction } from "../../../../types/transaction";
+import { formatCurrency } from "../../../../utils/formatCurrency";
+import { formatHourMinute } from "../../../../utils/formatters";
+import { getTransactionCategory } from "../../../../utils/transactionCategories";
+
+type TransactionRowProps = {
+  transaction: Transaction;
+  locale: string;
+  currency: string;
+  timezone: string;
+};
+
+export function TransactionRow({
+  transaction,
+  locale,
+  currency,
+  timezone,
+}: TransactionRowProps) {
+  const category = getTransactionCategory(transaction.category.id);
+
+  return (
+    <div className="transaction-row" aria-expanded="false">
+      <div className="transaction-multi">
+        <div className="multi-content">
+          <span className="counterparty">
+            {transaction.amount > 0
+              ? transaction.sender.name
+              : transaction.recipient.name}
+          </span>
+
+          <span className="transaction-title">{transaction.title}</span>
+
+          <span className="transaction-account">
+            {transaction.product.name}
+          </span>
+        </div>
+      </div>
+
+      <div
+        className="transaction-category"
+        style={{ "--category-color": category.color } as CSSProperties}
+      >
+        <div className="category-content">
+          <span className="category-icon">{category.svg}</span>
+
+          <span className="category-name">{category.name}</span>
+        </div>
+      </div>
+
+      <div className="transaction-double">
+        <div className="multi-content">
+          <span
+            className={`transaction-amount ${transaction.amount > 0 ? "income" : "expense"}`}
+          >
+            {formatCurrency(transaction.amount, locale, currency)}
+          </span>
+          <span className="transaction-time">
+            {formatHourMinute(transaction.date, locale, timezone)}
+          </span>
+        </div>
+      </div>
+      <div className="transaction-toggler">
+        <button
+          className="transaction-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-label="Show transaction details"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="toggle-icon"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+}

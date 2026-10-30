@@ -108,11 +108,7 @@ export function LoanForm() {
   }
 
   return (
-    <div
-      className="loan card card-glass"
-      id="loan-form-card"
-      data-loan-view="form"
-    >
+    <div className="loan card card-glass" id="loan-form-card">
       <header className="view-header">
         <div className="heading-wrapper">
           <h2 className="section-heading">Configure Loan Parameters</h2>

@@ -1,14 +1,28 @@
 import "../loan-view.css";
 import "./loan-offer.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
 
 export function LoanOffer() {
+  const navigate = useNavigate();
+  const [consentOffer, setConsentOffer] = useState<boolean>(false);
+  const [consentRisk, setConsentRisk] = useState<boolean>(false);
+  const [consentError, setConsentError] = useState<string>("");
+
+  const isConfirmed = consentOffer && consentRisk;
+
+  function handleConfigureLoan() {
+    if (!consentOffer || !consentRisk) {
+      setConsentError("Please accept both declarations to continue.");
+      return;
+    }
+
+    setConsentError("");
+    navigate("../form");
+  }
+
   return (
-    <div
-      className="loan card card-glass hidden"
-      id="loan-offer-card"
-      data-loan-view="offer"
-    >
+    <div className="loan card card-glass" id="loan-offer-card">
       <header className="view-header">
         <div className="heading-wrapper">
           <h2 className="section-heading">Quick Online Loan</h2>
@@ -122,6 +136,8 @@ export function LoanOffer() {
             type="checkbox"
             id="consent-offer-terms"
             className="step1-consent-check"
+            checked={consentOffer}
+            onChange={(e) => setConsentOffer(e.target.checked)}
             required
           />
           <span className="checkbox-checkmark"></span>
@@ -136,6 +152,8 @@ export function LoanOffer() {
             type="checkbox"
             id="consent-risk-notice"
             className="step1-consent-check"
+            checked={consentRisk}
+            onChange={(e) => setConsentRisk(e.target.checked)}
             required
           />
           <span className="checkbox-checkmark"></span>
@@ -144,7 +162,9 @@ export function LoanOffer() {
             changes and credit assessments.
           </span>
         </label>
-        <span className="error-msg" data-loan-error="offer-consents"></span>
+        <span className="error-msg" data-loan-error="offer-consents">
+          {consentError}
+        </span>
       </div>
 
       {/* PRCESS ERRORS */}
@@ -164,7 +184,8 @@ export function LoanOffer() {
           id="btn-configure-loan"
           data-operation="loan"
           data-operation-step="form"
-          disabled
+          onClick={handleConfigureLoan}
+          disabled={!isConfirmed}
         >
           <span>Configure Loan</span>
           <svg

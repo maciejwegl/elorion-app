@@ -1,4 +1,6 @@
 import type { Account, AccountIdentification } from "../types/account";
+import type { PaymentsData } from "../types/payment";
+import type { TransactionsData } from "../types/transaction";
 
 export type AccountsData = {
   accounts: Account[];
@@ -89,7 +91,10 @@ export async function fetchAccounts(
     throw new Error("The first user's locale or currency is missing.");
   }
 
-  if (!isRecord(firstUser.products) || !Array.isArray(firstUser.products.accounts)) {
+  if (
+    !isRecord(firstUser.products) ||
+    !Array.isArray(firstUser.products.accounts)
+  ) {
     throw new Error("The first user has no valid accounts list.");
   }
 
@@ -97,5 +102,45 @@ export async function fetchAccounts(
     accounts: firstUser.products.accounts.map(parseAccount),
     locale: settings.locale,
     currency: settings.currency,
+  };
+}
+
+export async function fetchTransactions(): Promise<TransactionsData> {
+  const response = await fetch(ACCOUNTS_API_URL);
+
+  if (!response.ok) {
+    throw new Error(`Could not load transactions (HTTP ${response.status}).`);
+  }
+
+  const users = await response.json();
+  const settings = users[0].settings;
+
+  if (!Array.isArray(users) || users.length === 0) {
+    throw new Error("The accounts API returned no users.");
+  }
+
+  return {
+    transactions: users[0].transactions,
+    locale: settings.locale,
+    currency: settings.currency,
+    timezone: settings.timezone,
+  };
+}
+
+export async function fetchPayments(): Promise<PaymentsData> {
+  const response = await fetch(ACCOUNTS_API_URL);
+
+  if (!response.ok) {
+    throw new Error(`Could not load payments (HTTP ${response.status}).`);
+  }
+
+  const users = await response.json();
+  const settings = users[0].settings;
+
+  return {
+    payments: users[0].payments.recurring,
+    locale: settings.locale,
+    currency: settings.currency,
+    timezone: settings.timezone,
   };
 }

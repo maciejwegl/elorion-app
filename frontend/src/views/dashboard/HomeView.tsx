@@ -1,8 +1,8 @@
-import { ActionsCard } from "../../components/dashboard/cards/ActionsCard";
-import { BalanceCard } from "../../components/dashboard/cards/BalanceCard";
-import { UpcomingCard } from "../../components/dashboard/cards/UpcomingCard";
-import { RecentCard } from "../../components/dashboard/cards/RecentCard";
-import { ProductsCard } from "../../components/dashboard/cards/ProductsCard";
+import { ActionsCard } from "./home/cards/ActionsCard";
+import { BalanceCard } from "./home/cards/BalanceCard";
+import { UpcomingCard } from "./home/cards/UpcomingCard";
+import { RecentCard } from "./home/cards/RecentCard";
+import { ProductsCard } from "./home/cards/ProductsCard";
 
 import "./home-view.css";
 

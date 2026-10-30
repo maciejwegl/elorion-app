@@ -1,3 +1,7 @@
+.card.quick-actions {
+  /* padding: 0; */
+}
+
 .quick-actions .actions {
   display: flex;
   align-items: center;
@@ -74,8 +78,14 @@
 }
 
 @media (min-width: 690px) {
+  .card.quick-actions {
+    padding: 0;
+  }
+
   .quick-actions .actions {
     flex-direction: column;
+    gap: 2rem;
+    padding: 2rem 0;
   }
 }
 
@@ -88,6 +98,8 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     place-items: center;
+    padding: 0 0;
+    gap: 0;
   }
 
   .quick-actions .actions > .action:first-child {

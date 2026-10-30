@@ -1,5 +1,10 @@
 import "./transactions-list.css";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
+import { groupByDate } from "../../../../utils/groupByDate";
+import type { Transaction } from "../../../../types/transaction";
+import { TransactionRow } from "./TransactionRow";
+import { formatTransactionDate } from "../../../../utils/formatters";
+import { TransactionDetails } from "./TransactionsDetails";
 
 type SortType = "latest" | "oldest" | "lowest" | "highest";
 
@@ -7,6 +12,13 @@ type SortOption<OptionValue extends string> = {
   value: OptionValue;
   label: string;
   icon: ReactNode;
+};
+
+type TransactionsListProps = {
+  transactions: Transaction[];
+  locale: string;
+  currency: string;
+  timezone: string;
 };
 
 const SORT_OPTIONS: SortOption<SortType>[] = [
@@ -64,7 +76,14 @@ const SORT_OPTIONS: SortOption<SortType>[] = [
   },
 ];
 
-export function TransactionsList() {
+export function TransactionsList({
+  transactions,
+  locale,
+  currency,
+  timezone,
+}: TransactionsListProps) {
+  const groups = groupByDate(transactions, (trx) => trx.date, timezone);
+
   return (
     <div className="card card-glass transactions">
       <div className="card-header transactions-card-header">
@@ -160,7 +179,34 @@ export function TransactionsList() {
             <span className="th-toggler"></span>
           </div>
 
-          <div id="groups"></div>
+          <div id="groups">
+            {Object.entries(groups).map(([date, groupTransactions]) => (
+              <section className="transaction-group" key={date}>
+                <div className="transaction-date">
+                  {formatTransactionDate(date, locale, timezone)}
+                </div>
+
+                <div className="transaction-list">
+                  {groupTransactions.map((transaction) => (
+                    <Fragment key={transaction.id}>
+                      <TransactionRow
+                        transaction={transaction}
+                        locale={locale}
+                        currency={currency}
+                        timezone={timezone}
+                      />
+                      <TransactionDetails
+                        transaction={transaction}
+                        locale={locale}
+                        currency={currency}
+                        timezone={timezone}
+                      />
+                    </Fragment>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
         </div>
       </div>
     </div>
