@@ -232,4 +232,10 @@
     display: flex;
   }
 
+
+  .transactions-view .filters,
+  .transactions-view .filters-content {
+    transition: none;
+  }
+
 }

@@ -5,6 +5,8 @@ import { formatHourMinute } from "../../../../utils/formatters";
 import { getTransactionCategory } from "../../../../utils/transactionCategories";
 
 type TransactionRowProps = {
+  isOpenDetails: boolean;
+  toggleDetails: (id: string) => void;
   transaction: Transaction;
   locale: string;
   currency: string;
@@ -12,6 +14,8 @@ type TransactionRowProps = {
 };
 
 export function TransactionRow({
+  isOpenDetails,
+  toggleDetails,
   transaction,
   locale,
   currency,
@@ -19,8 +23,17 @@ export function TransactionRow({
 }: TransactionRowProps) {
   const category = getTransactionCategory(transaction.category.id);
 
+  function handleRowClick() {
+    if (window.innerWidth >= 450) return;
+    toggleDetails(transaction.id);
+  }
+
   return (
-    <div className="transaction-row" aria-expanded="false">
+    <div
+      className={`transaction-row ${isOpenDetails ? "detailed" : ""}`}
+      aria-expanded={isOpenDetails}
+      onClick={handleRowClick}
+    >
       <div className="transaction-multi">
         <div className="multi-content">
           <span className="counterparty">
@@ -42,7 +55,10 @@ export function TransactionRow({
         style={{ "--category-color": category.color } as CSSProperties}
       >
         <div className="category-content">
-          <span className="category-icon">{category.svg}</span>
+          <span
+            className="category-icon"
+            dangerouslySetInnerHTML={{ __html: category.svg }}
+          />
 
           <span className="category-name">{category.name}</span>
         </div>
@@ -64,7 +80,8 @@ export function TransactionRow({
         <button
           className="transaction-toggle"
           type="button"
-          aria-expanded="false"
+          aria-expanded={isOpenDetails}
+          onClick={() => toggleDetails(transaction.id)}
           aria-label="Show transaction details"
         >
           <svg
@@ -77,7 +94,7 @@ export function TransactionRow({
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="toggle-icon"
+            className={`toggle-icon ${isOpenDetails ? "rotated" : ""}`}
           >
             <path d="m6 9 6 6 6-6" />
           </svg>

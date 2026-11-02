@@ -4,8 +4,9 @@ import type {
   TransactionType,
 } from "../../../../components/shared/segmented-controls/SegmentedControls";
 import "./transaction-filters.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SegmentedControls } from "../../../../components/shared/segmented-controls/SegmentedControls";
+import { useIsDesktop } from "../../../../hooks/useIsDesktop";
 
 const transactionTypeOptions: SegmentedControlOption<TransactionType>[] = [
   {
@@ -38,13 +39,32 @@ const dateRangeOptions: SegmentedControlOption<DateRange>[] = [
 ];
 
 export function TransactionFilters() {
-  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const isDesktop = useIsDesktop();
+  const [isOpen, setIsOpen] = useState<boolean>(isDesktop);
+  const [prevIsDesktop, setPrevIsDesktop] = useState<boolean>(isDesktop);
   const [transactionType, setTransactionType] =
     useState<TransactionType>("all");
 
   const [dateRange, setDateRange] = useState<DateRange>("all");
 
+  if (isDesktop !== prevIsDesktop) {
+    setPrevIsDesktop(isDesktop);
+    setIsOpen(isDesktop);
+  }
+
+  useEffect(() => {
+    if (isDesktop) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setIsOpen(false);
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isDesktop]);
+
   function toggle() {
+    if (isDesktop) return;
     setIsOpen((prevIsOpen) => !prevIsOpen);
   }
 

@@ -8,6 +8,7 @@ import {
 } from "../../../../utils/formatters";
 
 type TransactionDetailsProps = {
+  isOpenDetails: boolean;
   transaction: Transaction;
   locale: string;
   currency: string;
@@ -15,6 +16,7 @@ type TransactionDetailsProps = {
 };
 
 export function TransactionDetails({
+  isOpenDetails,
   transaction,
   locale,
   currency,
@@ -23,7 +25,7 @@ export function TransactionDetails({
   const category = getTransactionCategory(transaction.category.id);
 
   return (
-    <div className="transaction-details">
+    <div className={`transaction-details ${isOpenDetails ? "is-open" : ""}`}>
       <div className="details-wrapper">
         <div className="details-content">
           <div className="accounts-details-row">
@@ -45,9 +47,9 @@ export function TransactionDetails({
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 >
                   <rect width="14" height="14" x="8" y="8" rx="2" />
                   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
@@ -63,9 +65,9 @@ export function TransactionDetails({
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="1"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
                 <path d="M14 12l-10 0" />
                 <path d="M14 12l-4 4" />
@@ -92,9 +94,9 @@ export function TransactionDetails({
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 >
                   <rect width="14" height="14" x="8" y="8" rx="2" />
                   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
@@ -114,7 +116,7 @@ export function TransactionDetails({
 
             <div className="detail transaction-type">
               <span className="detail-label">Transaction type:</span>
-              <span className="detail-value">${transaction.type}</span>
+              <span className="detail-value">{transaction.type}</span>
             </div>
 
             <div className="detail transaction-operation-date">
@@ -142,9 +144,8 @@ export function TransactionDetails({
               <span
                 className="detail-icon"
                 style={{ "--category-color": category.color } as CSSProperties}
-              >
-                {category.svg}
-              </span>
+                dangerouslySetInnerHTML={{ __html: category.svg }}
+              />
 
               <span
                 className="detail-value"

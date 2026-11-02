@@ -1,8 +1,19 @@
 import { Link } from "react-router-dom";
-import { ProductSlider } from "../../../../components/dashboard/product-slider/ProductSlider";
+import { ProductSlider } from "../components/product-slider/ProductSlider";
 import "./products-card.css";
+import type { ProductsData } from "../../../../types/products";
+import { useEffect, useState } from "react";
+import { fetchProducts } from "../../../../services/accountService";
 
 export function ProductsCard() {
+  const [data, setData] = useState<ProductsData | null>(null);
+
+  useEffect(() => {
+    fetchProducts().then((data) => setData(data));
+  });
+
+  if (!data) return;
+
   return (
     <div className="card-products card-glass products" id="products">
       <div className="card-header hidden">
@@ -11,7 +22,7 @@ export function ProductsCard() {
           view all
         </Link>
       </div>
-      <ProductSlider />
+      <ProductSlider productsData={data} />
     </div>
   );
 }

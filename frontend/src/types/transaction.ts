@@ -4,6 +4,7 @@ export type TransactionsData = {
   locale: string;
   currency: string;
   timezone: string;
+  fetchedAt: string;
 };
 
 // Sender and Recipient in transaction data

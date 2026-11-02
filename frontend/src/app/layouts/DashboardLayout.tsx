@@ -1,31 +1,7 @@
 import { Sidebar } from "../../components/dashboard/sidebar/Sidebar";
 import { AppShell } from "../../components/dashboard/app-shell/AppShell";
 import { useEffect, useState } from "react";
-
-type Layout = "mobile" | "tablet" | "desktop";
-
-type SidebarState = {
-  layout: Layout;
-  open: boolean;
-  canToggle: boolean;
-};
-
-function getScreenState(): SidebarState {
-  const { innerWidth: width, innerHeight: height } = window;
-
-  const layout: Layout =
-    width < 660 || height < 500
-      ? "mobile"
-      : width < 1200
-        ? "tablet"
-        : "desktop";
-
-  return {
-    layout,
-    open: layout === "desktop",
-    canToggle: width >= 790 && height >= 500,
-  };
-}
+import { getScreenState } from "../../utils/getScreenLayout";
 
 export function DashboardLayout() {
   const [sidebar, setSidebar] = useState(getScreenState);
@@ -34,7 +10,7 @@ export function DashboardLayout() {
     function handleResize() {
       const screen = getScreenState();
       setSidebar((current) => {
-        if (screen.layout !== current.layout) {
+        if (screen.screenLayout !== current.screenLayout) {
           return screen;
         }
 

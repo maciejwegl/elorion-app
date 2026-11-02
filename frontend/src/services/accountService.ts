@@ -1,5 +1,9 @@
-import type { Account, AccountIdentification } from "../types/account";
 import type { PaymentsData } from "../types/payment";
+import type {
+  Account,
+  AccountIdentification,
+  ProductsData,
+} from "../types/products";
 import type { TransactionsData } from "../types/transaction";
 
 export type AccountsData = {
@@ -23,7 +27,9 @@ function parseAccount(value: unknown, index: number): Account {
     typeof value.id !== "string" ||
     typeof value.name !== "string" ||
     typeof value.productType !== "string" ||
-    typeof value.balance !== "number"
+    typeof value.balance !== "number" ||
+    typeof value.currency !== "string" ||
+    typeof value.status !== "string"
   ) {
     throw new Error(`Account data at index ${index} is invalid.`);
   }
@@ -58,6 +64,8 @@ function parseAccount(value: unknown, index: number): Account {
     productType: value.productType,
     balance: value.balance,
     identification,
+    currency: value.currency,
+    status: value.status,
   };
 }
 
@@ -121,6 +129,32 @@ export async function fetchTransactions(): Promise<TransactionsData> {
 
   return {
     transactions: users[0].transactions,
+    locale: settings.locale,
+    currency: settings.currency,
+    timezone: settings.timezone,
+    fetchedAt: new Date().toISOString(),
+  };
+}
+
+export async function fetchProducts(): Promise<ProductsData> {
+  const response = await fetch(ACCOUNTS_API_URL);
+
+  if (!response.ok) {
+    throw new Error(`Could not load products (HTTP ${response.status})`);
+  }
+
+  const users = await response.json();
+  const settings = users[0].settings;
+  const products = users[0].products;
+
+  if (!Array.isArray(users) || users.length === 0) {
+    throw new Error("The accounts API returned no users.");
+  }
+
+  return {
+    accounts: products.accounts,
+    cards: products.cards,
+    loans: products.loans,
     locale: settings.locale,
     currency: settings.currency,
     timezone: settings.timezone,

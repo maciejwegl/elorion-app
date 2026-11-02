@@ -105,7 +105,6 @@
 .app-header .settings-dropdown .user svg {
   stroke: var(--color-text-primary);
   stroke-width: 1.5;
-  transition: stroke 0.3s ease;
 }
 
 .app-header .settings-dropdown.is-open .user {

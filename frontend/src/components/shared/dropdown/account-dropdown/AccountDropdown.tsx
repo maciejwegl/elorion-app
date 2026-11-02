@@ -1,7 +1,7 @@
 import { useDropdown } from "../useDropdown";
 import { formatAccountIdentifier } from "../../../../utils/accountHelpers";
 import { formatCurrency } from "../../../../utils/formatCurrency";
-import type { Account } from "../../../../types/account";
+import type { Account } from "../../../../types/products";
 import "./account-dropdown.css";
 
 export type AccountDropdownProps = {

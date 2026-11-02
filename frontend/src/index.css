@@ -608,6 +608,7 @@ select:focus-visible,
   -webkit-backdrop-filter: blur(5px);
   color: var(--text-card-primary);
 }
+
 /* ======================================== */
 
 /* CONTAINERS STYLES */

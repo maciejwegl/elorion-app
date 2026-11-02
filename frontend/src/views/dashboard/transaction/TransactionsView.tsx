@@ -31,6 +31,7 @@ export function TransactionsView() {
           locale={data.locale}
           currency={data.currency}
           timezone={data.timezone}
+          fetchedAt={data.fetchedAt}
         />
       </div>
     </section>

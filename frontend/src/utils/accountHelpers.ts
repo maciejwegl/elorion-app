@@ -1,4 +1,4 @@
-import type { Account } from "../types/account";
+import type { Account } from "../types/products";
 
 export function getAvailableAccounts<AccountItem extends Account>(
   accounts: AccountItem[],
@@ -30,6 +30,16 @@ function formatMaskedIdentifier(value: string, masked = true): string {
   }
 
   return formatGroupNumbers(value);
+}
+
+export function maskCardNumber(cardNumber: string, masked = true): string {
+  if (typeof cardNumber !== "string") return "";
+
+  if (masked) {
+    return `**** **** **** ${cardNumber.slice(-4)}`;
+  }
+
+  return formatGroupNumbers(cardNumber);
 }
 
 export function formatAccountIdentifier(
