@@ -1,0 +1,12 @@
+.heading-wrapper {
+  position: relative;
+  margin-bottom: 3rem;
+}
+
+.transfer-step {
+  width: 100%;
+}
+
+.transfer-step.hidden {
+  display: none;
+}

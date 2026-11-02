@@ -1,0 +1,274 @@
+.transactions-view .summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem 0.5rem;
+  padding: 2rem 1rem;
+}
+
+
+.transactions-view .summary-balance {
+  display: grid;
+  place-items: center;
+  padding-left: 1rem;
+}
+
+
+.transactions-view .balance-wrapper {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+
+.transactions-view .summary-balance .summary-value {
+  width: 100%;
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-semibold);
+}
+
+
+.transactions-view .summary-balance .summary-label {
+  font-size: var(--fs-body);
+}
+
+
+.transactions-view .summary-numbers {
+  display: flex;
+  grid-row: 1;
+  grid-column: 2;
+  align-items: flex-start;
+  justify-content: space-around;
+  gap: 0.2rem;
+  padding-top: 1rem;
+}
+
+
+.transactions-view .summary-numbers svg {
+  width: var(--fs-small);
+  stroke: currentColor;
+}
+
+
+.transactions-view .numbers-incomes,
+.transactions-view .numbers-expenses {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
+
+
+.transactions-view .numbers-incomes,
+.transactions-view .numbers-incomes .numbers-value {
+  color: green;
+}
+
+
+.transactions-view .numbers-incomes svg {
+  stroke: green;
+}
+
+
+.transactions-view .numbers-expenses,
+.transactions-view .numbers-expenses .numbers-value {
+  color: rgba(197, 35, 35, 0.8);
+}
+
+
+.transactions-view .numbers-expenses svg {
+  stroke: rgba(197, 35, 35, 0.8);
+}
+
+
+.transactions-view .numbers-label {
+  display: none;
+  font-size: var(--fs-small);
+  letter-spacing: var(--ls-label);
+}
+
+
+.transactions-view .numbers-value {
+  font-weight: var(--fw-medium);
+}
+
+
+.transactions-view .summary-trend {
+  display: flex;
+  grid-column: 1 / span 2;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  border-radius: var(--radius-lg);
+}
+
+
+.transactions-view .summary-trend .trend-field {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 0.5rem;
+}
+
+
+.transactions-view .summary-trend svg {
+  display: none;
+  height: 100%;
+  stroke: currentColor;
+}
+
+
+.transactions-view .summary-trend .incomes {
+  width: 70%;
+  border-top-left-radius: var(--radius-lg);
+  border-bottom-left-radius: var(--radius-lg);
+  background: rgba(0, 128, 0, 0.8);
+}
+
+
+.transactions-view .summary-trend .expenses {
+  width: 30%;
+  border-top-right-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
+  background: rgba(197, 35, 35, 0.8);
+}
+
+
+.transactions-view .statistics {
+  display: flex;
+  grid-column: 1 / span 2;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1rem;
+}
+
+
+.transactions-view .stat-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.6rem;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-lg);
+  font-size: var(--fs-small);
+}
+
+
+.transactions-view .stat-item svg {
+  height: var(--fs-body);
+}
+
+
+.transactions-view .stat-icon {
+  display: flex;
+  align-items: center;
+}
+
+
+.transactions-view .stat-label {
+  display: none;
+}
+
+
+.transactions-view .stat-value {
+  font-weight: var(--fw-medium);
+}
+
+
+@media (min-width: 360px) {
+
+  .transactions-view .summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(3, auto);
+  }
+
+
+  .transactions-view .summary-numbers {
+    flex-direction: column;
+  }
+
+}
+
+
+@media (min-width: 460px) {
+
+  .transactions-view .numbers-label {
+    display: inline-block;
+  }
+
+}
+
+
+@media (min-width: 520px) {
+
+  .transactions-view .summary-balance {
+    padding-left: 5rem;
+  }
+
+
+  .transactions-view .stat-label {
+    display: inline-block;
+  }
+
+}
+
+
+@media (min-width: 790px) {
+
+  .transactions-view .summary {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+
+  .transactions-view .summary-balance {
+    grid-row: 1 / span 2;
+  }
+
+
+  .transactions-view .summary-trend {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+
+  .transactions-view .summary-trend .trend-field {
+    height: 2.5rem;
+    padding: 0.2rem;
+  }
+
+
+  .transactions-view .summary-trend svg {
+    display: block;
+  }
+
+
+  .transactions-view .summary-trend .incomes {
+    border: none;
+    border-top: 4px solid rgba(0, 128, 0, 0.8);
+    border-radius: 0;
+    background: none;
+  }
+
+
+  .transactions-view .summary-trend .expenses {
+    border: none;
+    border-top: 4px solid rgba(197, 35, 35, 0.8);
+    border-radius: 0;
+    background: none;
+  }
+
+}
+
+
+@media (min-width: 1100px) {
+
+
+  .transactions-view .summary-trend {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+}

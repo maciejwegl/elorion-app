@@ -1,0 +1,84 @@
+.loan {
+  min-height: 80vh;
+}
+
+@media (min-width: 590px) {
+  .loan {
+    padding: 2rem;
+  }
+}
+
+.loan .operation-form {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.loan .form-group {
+  gap: 1rem;
+  padding-bottom: 1rem;
+}
+
+/* Checkboxes */
+.consents-group {
+  display: flex;
+  flex-direction: column;
+  padding-top: 3rem;
+  margin-bottom: 1.5rem;
+}
+
+
+.custom-checkbox-container {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
+  position: relative;
+  font-size: var(--fs-caption);
+  color: var(--text-card-primary);
+  line-height: 1.4;
+}
+
+.custom-checkbox-container input[type="checkbox"] {
+  width: 1.8rem;
+  height: 1.8rem;
+  accent-color: var(--color-brand);
+  cursor: pointer;
+  margin-top: 0.1rem;
+  flex-shrink: 0;
+}
+
+.checkbox-label-text {
+  color: var(--text-card-muted);
+}
+
+
+/* Disabled State for Action Buttons */
+.btn-submit:disabled,
+.btn-confirm:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Step Views Control */
+.loan-step {
+  transition: opacity 0.3s ease;
+}
+
+.loan-step.hidden,
+.operation-view.hidden {
+  display: none !important;
+}
+
+sup {
+  font-size: 0.7em;
+  vertical-align: super;
+  padding-right: 0.2rem;
+}
+
+.loan-disclaimer {
+  color: var(--text-card-muted);
+  font-size: var(--fs-caption);
+  padding-bottom: 2rem;
+}

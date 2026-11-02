@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
 import logo from "../../assets/img/elorion_logo_transparent.png";
+import "./login.css";
 
 export function RegisterView() {
   return (
-    <section id="register-view" className="register-view hero-img">
+    <section id="register-view" className="login-view">
       <div className="container-md">
         <form
           className="login-form"
@@ -97,12 +98,12 @@ export function RegisterView() {
                     <svg
                       className="select-arrow"
                       xmlns="http://www.w3.org/2000/svg"
-                      strokeWidth="20"
+                      width="20"
                       height="20"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="#607d8b"
-                      stroke-width="1"
+                      strokeWidth="1"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     >

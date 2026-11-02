@@ -1,0 +1,130 @@
+/*-------------- CONFIRMATION CARD -----------------*/
+
+.transfer-confirmation > .card {
+  padding: 1.5rem;
+
+  @media (min-width: 850px) {
+    padding: 2rem;
+  }
+}
+
+/* --- SUMMARY --- */
+
+.transfer-summary {
+  width: 100%;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  box-shadow: var(--shadow-btn);
+  overflow: hidden;
+}
+
+.summary-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--color-border-strong);
+  min-height: 7rem;
+
+  @media (min-width: 420px) {
+    display: grid;
+    grid-template-columns: minmax(5rem, 0.35fr) minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 650px) {
+     grid-template-columns: minmax(8rem, 0.3fr) minmax(0, 1fr);
+      padding: 1.5rem 2rem;
+  }
+}
+
+.summary-row:last-child {
+  border-bottom: none;
+}
+
+/* --- LABEL --- */
+
+.transfer-summary-label {
+  color: var(--text-card-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  width: 100%;
+
+  @media (min-width: 420px) {
+    
+  }
+}
+
+/* --- VALUE --- */
+
+.transfer-summary-value {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  color: var(--text-card-primary);
+  font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
+  width: 100%;
+}
+
+/* --- ACCOUNT DETAILS --- */
+
+.transfer-summary-value #confirmation-sender-name,
+.transfer-summary-value #confirmation-recipient-name {
+  color: var(--text-card-primary);
+}
+
+.transfer-summary-value #confirmation-sender-account,
+.transfer-summary-value #confirmation-recipient-account {
+  color: var(--text-card-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-normal, 400);
+}
+
+/* --- AMOUNT --- */
+
+.transfer-summary-value.summary-value--amount {
+  color: var(--color-brand);
+  font-size: 1.8rem;
+  font-weight: var(--fw-bold, 700);
+  letter-spacing: -0.02em;
+}
+
+/* --- ACTIONS --- */
+
+.transfer-confirmation-actions {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: stretch;
+  gap: 1rem;
+
+  padding-top: 2.5rem;
+}
+
+@media (min-width: 500px) {
+  .transfer-confirmation-actions {
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+  }
+
+  .transfer-confirmation-actions .operation-btn {
+    min-width: 15rem;
+  }
+}
+
+@media (min-width: 650px) {
+  .summary-row {
+    grid-template-columns: minmax(8rem, 0.3fr) minmax(0, 1fr);
+    padding: 1.5rem 2rem;
+  }
+
+  
+
+  .transfer-summary-value.summary-value--amount {
+    font-size: 2rem;
+  }
+}

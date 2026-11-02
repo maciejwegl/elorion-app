@@ -1,0 +1,224 @@
+.account-dropdown {
+  position: relative;
+}
+
+/* Trigger */
+.account-dropdown__trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.5rem 1rem;
+
+  font-size: var(--fs-body);
+  color: var(--text-card-primary);
+  text-align: left;
+  text-decoration: none;
+
+  background: var(--color-white);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-btn);
+  outline: none;
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.account-dropdown__trigger:focus,
+.account-dropdown__trigger:focus-visible,
+.account-dropdown.is-open .account-dropdown__trigger {
+  border-color: var(--color-brand);
+}
+
+@media (min-width: 450px) {
+  .account-dropdown__trigger {
+    padding: 1.5rem;
+  }
+}
+
+/* Menu */
+.account-dropdown__menu {
+  position: absolute;
+  right: 0;
+  bottom: -0.5rem;
+  z-index: 10;
+
+  display: grid;
+  gap: 0;
+  width: 100%;
+  margin: 0;
+  padding: 1rem 0;
+  list-style: none;
+  overflow: hidden;
+
+  color: var(--text-card-primary);
+  background: var(--color-white);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-btn);
+
+  transform: translateY(100%) scaleY(0);
+  transform-origin: top right;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+
+.account-dropdown.is-open .account-dropdown__menu {
+  transform: translateY(100%) scaleY(1);
+  opacity: 1;
+  visibility: visible;
+}
+
+.account-dropdown__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 1.5rem 1rem;
+
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--color-border-strong);
+  cursor: pointer;
+
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.account-dropdown__option:hover {
+  background-color: rgba(238, 236, 236, 0.203);
+  box-shadow: var(--shadow-basic);
+}
+
+@media (min-width: 450px) {
+  .account-dropdown__option {
+    padding: 1.5rem;
+  }
+}
+
+.account-dropdown .account-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.account-dropdown .account-info-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+@media (min-width: 350px) {
+  .account-dropdown .account-info-left {
+    gap: 1.4rem;
+  }
+}
+
+.account-dropdown .account-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-sm);
+}
+
+.account-dropdown .account-icon svg {
+  width: 2.2rem;
+  height: 2.2rem;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (min-width: 350px) {
+  .account-dropdown .account-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+}
+
+.account-dropdown .account-icon.orange {
+  color: var(--color-brand);
+  background: rgba(235, 94, 40, 0.15);
+}
+
+.account-dropdown .account-icon.blue {
+  color: var(--accent-blue);
+  background: rgba(59, 130, 246, 0.15);
+}
+
+.account-dropdown .select-details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.5rem;
+  text-align: left;
+}
+
+.account-dropdown .select-details-name,
+.account-dropdown .account-balance {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+}
+
+@media (min-width: 390px) {
+  .account-dropdown .select-details-name,
+  .account-dropdown .account-balance {
+    font-size: var(--fs-small);
+  }
+
+  .account-dropdown .account-info-right {
+    gap: 1.5rem;
+  }
+}
+
+.account-dropdown .select-details-number,
+.account-dropdown .balance-label {
+  color: var(--color-text-muted);
+  font-size: var(--fs-caption);
+}
+
+.account-dropdown .select-details-name,
+.account-dropdown .select-details-number {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.account-dropdown .account-info-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-align: right;
+}
+
+.account-dropdown .select-balance {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Chevron  */
+.account-dropdown .chevron {
+  width: 2.2rem;
+  height: 2.2rem;
+  color: var(--color-text-muted);
+  transition: transform 0.2s;
+}
+
+.account-dropdown.is-open .chevron {
+  transform: rotate(180deg);
+}

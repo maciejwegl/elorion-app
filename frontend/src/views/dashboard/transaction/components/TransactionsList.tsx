@@ -1,0 +1,104 @@
+import "./transactions-list.css";
+import { Fragment } from "react";
+import { groupByDate } from "../../../../utils/groupByDate";
+import { TransactionRow } from "./TransactionRow";
+import {
+  formatDateTimeLong,
+  formatTransactionDate,
+} from "../../../../utils/formatters";
+import { TransactionDetails } from "./TransactionsDetails";
+import { useState } from "react";
+import { TransactionsToolbar } from "./TransactionsToolbar";
+import type { Transaction } from "../../../../types/transaction";
+
+type TransactionsListProps = {
+  transactions: Transaction[];
+  locale: string;
+  currency: string;
+  timezone: string;
+  fetchedAt: string;
+};
+
+export function TransactionsList({
+  transactions,
+  locale,
+  currency,
+  timezone,
+  fetchedAt,
+}: TransactionsListProps) {
+  const [openTransactionId, setOpenTransactionId] = useState<string | null>(
+    null,
+  );
+
+  function toggleDetails(id: string) {
+    const isOpen = openTransactionId === id;
+    setOpenTransactionId(isOpen ? null : id);
+  }
+
+  const groups = groupByDate(transactions, (trx) => trx.date, timezone);
+
+  return (
+    <div className="card card-glass transactions">
+      <div className="card-header transactions-card-header">
+        <div className="heading-wrapper">
+          <h4 className="card-heading">Transactions</h4>
+          <div className="date-wrapper">
+            <span className="current-date-label">As of:</span>
+            <span className="current-date">
+              {formatDateTimeLong(fetchedAt, locale, timezone)}
+            </span>
+          </div>
+        </div>
+
+        <TransactionsToolbar />
+      </div>
+
+      <div className="transactions-wrapper">
+        <div className="transactions-list">
+          {/* ==================== DESKTOP / TABLET HEADER ==================== */}
+
+          <div className="transactions-header">
+            <span className="th-date">Date</span>
+            <span className="th-multi"> Recipient/Sender/Title </span>
+            <span className="th-details">Details</span>
+            <span className="th-category"> Category </span>
+            <span className="th-amount"> Amount </span>
+            <span className="th-toggler"></span>
+          </div>
+
+          <div id="groups">
+            {Object.entries(groups).map(([date, groupTransactions]) => (
+              <section className="transaction-group" key={date}>
+                <div className="transaction-date">
+                  {formatTransactionDate(date, locale, timezone)}
+                </div>
+
+                <div className="transaction-list">
+                  {groupTransactions.map((transaction) => (
+                    <Fragment key={transaction.id}>
+                      <TransactionRow
+                        isOpenDetails={openTransactionId === transaction.id}
+                        toggleDetails={toggleDetails}
+                        transaction={transaction}
+                        locale={locale}
+                        currency={currency}
+                        timezone={timezone}
+                      />
+                      <TransactionDetails
+                        isOpenDetails={openTransactionId === transaction.id}
+                        transaction={transaction}
+                        locale={locale}
+                        currency={currency}
+                        timezone={timezone}
+                      />
+                    </Fragment>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

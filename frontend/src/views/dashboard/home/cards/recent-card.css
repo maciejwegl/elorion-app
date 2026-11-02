@@ -1,0 +1,121 @@
+.recent-transactions .operations-list,
+.recent-transactions .operation-list {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.recent-transactions .operations-list {
+  gap: 1rem;
+}
+
+.recent-transactions .operation-group {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.recent-transactions .operation-date {
+  padding: 0 0.6rem;
+  color: var(--color-text-muted);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+}
+
+.recent-transactions .operation-row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    clamp(3rem, 10%, 4rem)
+    clamp(9rem, 28%, 12rem);
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-width: 0;
+  padding: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-light);
+}
+
+.recent-transactions .operation-info {
+  display: grid;
+  min-width: 0;
+}
+
+.recent-transactions .operation-counterparty {
+  display: block;
+  overflow: hidden;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-transactions .operation-title,
+.recent-transactions .operation-type {
+  font-size: var(--fs-small);
+}
+
+.recent-transactions .operation-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-transactions .operation-type {
+  display: none;
+  color: var(--color-text-muted);
+}
+
+.recent-transactions .operation-category {
+  display: grid;
+  place-items: center;
+}
+
+.recent-transactions .operation-category-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-round);
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--category-color);
+}
+
+.recent-transactions .operation-category-icon svg {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.recent-transactions .operation-amount {
+  font-weight: var(--fw-semibold);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.recent-transactions .operation-amount.income {
+  color: var(--color-success);
+}
+
+.recent-transactions .operation-amount.expense {
+  color: var(--color-danger);
+}
+
+@media (min-width: 520px) {
+  .recent-transactions .operation-row {
+    grid-template-columns:
+      minmax(0, 1fr)
+      auto
+      clamp(3rem, 10%, 4rem)
+      clamp(9rem, 20%, 12rem);
+  }
+
+  .recent-transactions .operation-type {
+    display: block;
+  }
+}
