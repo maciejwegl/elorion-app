@@ -84,7 +84,7 @@ export function TransferForm() {
     fetchAccounts()
       .then((data) => {
         const primaryAccount =
-          data.accounts.find((account) => account.id.includes("primary")) ??
+          data.accounts.find((account) => account.isPrimary) ??
           data.accounts[0] ??
           null;
         const otherAccount =

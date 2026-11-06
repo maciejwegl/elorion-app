@@ -17,15 +17,14 @@ import {
 } from "../../../../../utils/productVisuals";
 
 export function mapAccount(account: Account, locale: string): ProductItem {
-  const isPrimary = account.id === "primary-account";
-
   return {
     id: account.id,
     productType: "account",
     logo: getAccountIcon(account),
     name: account.name,
     secondary: formatAccountIdentifier(account),
-    badge: isPrimary ? "Primary" : account.currency,
+    badge: account.isPrimary ? "Primary" : account.currency,
+    isPrimary: account.isPrimary,
     detailLabel: "Balance:",
     detailValue: formatCurrency(account.balance, locale, account.currency),
   };

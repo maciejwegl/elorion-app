@@ -82,10 +82,10 @@ export function LoanForm() {
   useEffect(() => {
     fetchAccounts()
       .then((data) => {
-        const primaryAccount = data.accounts.find(
-          (account) =>
-            account.id.includes("primary") ?? data.accounts[0] ?? null,
-        );
+        const primaryAccount =
+          data.accounts.find((account) => account.isPrimary) ??
+          data.accounts[0] ??
+          null;
 
         setAccountsData(data);
         setAccountId(primaryAccount?.id ?? null);
