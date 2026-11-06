@@ -1,0 +1,558 @@
+[
+  {
+    "auth": {
+      "username": "mk",
+      "pin": 1111,
+      "lastLogin": "2026-09-05T08:15:00.000Z"
+    },
+    "settings": {
+      "locale": "pl-PL",
+      "currency": "PLN",
+      "timezone": "Europe/Warsaw"
+    },
+    "profile": {
+      "personal": {
+        "firstName": "Marek",
+        "middleName": "Piotr",
+        "lastName": "Kleidman",
+        "dateOfBirth": "1990-11-17",
+        "nationality": "PL"
+      },
+      "contact": {
+        "email": "marek.kleidman@gmail.com",
+        "phone": "+48 607 234 455"
+      },
+      "address": {
+        "street": "ul. Marszałkowska 10",
+        "postalCode": "00-590",
+        "city": "Warsaw",
+        "region": "Mazowieckie",
+        "country": "Poland"
+      },
+      "meta": {
+        "customerId": "CUST-10001",
+        "createdAt": "2018-03-20T10:00:00.000Z",
+        "lastUpdatedAt": "2026-10-23T19:49:40.262Z",
+        "updateStatus": "VERIFIED"
+      }
+    },
+    "products": {
+      "accounts": [
+        {
+          "id": "primary-account",
+          "name": "Primary PLN Account",
+          "productType": "personal-current",
+          "identification": {
+            "type": "iban",
+            "value": "PL74 1028 7057 1840 3039 1474 2310 02"
+          },
+          "currency": "PLN",
+          "balance": 29700.489999999998,
+          "interestRate": 1.2,
+          "status": "ACTIVE"
+        },
+        {
+          "id": "eur-account",
+          "name": "EUR Savings Account",
+          "productType": "savings",
+          "identification": {
+            "type": "iban",
+            "value": "PL81 1090 1122 3456 7890 1234 5678"
+          },
+          "currency": "EUR",
+          "balance": 6641.45,
+          "interestRate": 0.8,
+          "status": "ACTIVE"
+        },
+        {
+          "id": "credit-card-account",
+          "name": "Elorion Credit Card Account",
+          "productType": "credit-card-account",
+          "identification": {
+            "type": "iban",
+            "value": "PL11 1028 7057 1840 3039 1474 9901 01"
+          },
+          "currency": "PLN",
+          "balance": 2240.5,
+          "interestRate": 18.5,
+          "status": "ACTIVE"
+        },
+        {
+          "id": "usd-account",
+          "name": "USD Currency Account",
+          "productType": "foreign-currency",
+          "identification": {
+            "type": "iban",
+            "value": "PL48 1028 7057 1840 3039 1474 5510 03"
+          },
+          "currency": "USD",
+          "balance": 1120.5,
+          "interestRate": 0,
+          "status": "ACTIVE"
+        }
+      ],
+      "cards": [
+        {
+          "id": "debit-card",
+          "name": "EuroBiznes Debit Card",
+          "productType": "debit-card",
+          "designId": "forest-green",
+          "network": "visa",
+          "linkedAccountId": "primary-account",
+          "number": "4532751849064821",
+          "lastFourDigits": "4821",
+          "expiryDate": "2029-06",
+          "status": "ACTIVE"
+        },
+        {
+          "id": "credit-card",
+          "name": "EuroBiznes Credit Card",
+          "productType": "credit-card",
+          "designId": "space-blue",
+          "network": "mastercard",
+          "linkedAccountId": "credit-card-account",
+          "number": "5356147289037316",
+          "lastFourDigits": "7316",
+          "expiryDate": "2028-11",
+          "creditLimit": 12000,
+          "availableCredit": 8740.5,
+          "status": "ACTIVE"
+        }
+      ],
+      "loans": {
+        "offer": {
+          "minAmount": 1000,
+          "maxAmount": 20000,
+          "minInstallments": 6,
+          "maxInstallments": 60,
+          "fixedInterestRate": 11.99,
+          "variableInterestRate": 9.49,
+          "variableInterestMargin": 3,
+          "currency": "PLN",
+          "referenceRateIndicator": "ref",
+          "rateRevisionMonths": 6,
+          "commission": {
+            "fixed": {
+              "type": "fixed",
+              "value": 0
+            },
+            "variable": {
+              "type": "percentage",
+              "value": 2
+            }
+          },
+          "apr": 14.25,
+          "status": "ACTIVE",
+          "validUntil": "2026-12-31T23:59:59.000Z",
+          "lastCalculatedAt": "2026-09-01T00:00:00.000Z"
+        },
+        "activeLoans": [
+          {
+            "id": "cash-loan-001",
+            "productType": "cash-loan",
+            "name": "Elorion Flex",
+            "principal": 15000,
+            "currency": "PLN",
+            "purpose": "personal",
+            "interestType": "variable",
+            "referenceRate": {
+              "indicator": "ref",
+              "value": 8.19,
+              "updatedAt": "2026-09-01T00:00:00.000Z"
+            },
+            "referenceRateIndicator": "ref",
+            "variableInterestMargin": 2.8,
+            "rateRevisionMonths": 6,
+            "interestRate": 10.99,
+            "installments": 36,
+            "monthlyPayment": 542.18,
+            "repaymentDay": 15,
+            "repaymentAccountId": "primary-account",
+            "nextPaymentDate": "2026-10-15",
+            "status": "active",
+            "createdAt": "2026-01-15T00:00:00.000Z"
+          },
+          {
+            "id": "9a885493-4c3f-4f8f-836a-559884bf703c",
+            "status": "active",
+            "name": "Elorion Drive",
+            "productType": "car-loan",
+            "principal": 5000,
+            "currency": "PLN",
+            "purpose": "vehicle",
+            "interestType": "variable",
+            "interestRate": 6.75,
+            "referenceRate": {
+              "indicator": "ref",
+              "name": "Stopa referencyjna NBP",
+              "value": 3.75,
+              "updatedAt": "2026-03-05",
+              "source": "NBP"
+            },
+            "referenceRateIndicator": "ref",
+            "variableInterestMargin": 3,
+            "rateRevisionMonths": 6,
+            "installments": 25,
+            "monthlyPayment": 214.45218828637354,
+            "repaymentDay": 10,
+            "repaymentAccountId": "primary-account",
+            "repaymentSchedule": [
+              {
+                "installmentNumber": 1,
+                "dueDate": "2026-11-10T11:00:00.000Z",
+                "days": 18,
+                "payment": 214.45218828637354,
+                "principalPayment": 197.80835266993518,
+                "interestPayment": 16.64383561643836,
+                "remainingPrincipal": 4802.191647330064
+              },
+              {
+                "installmentNumber": 2,
+                "dueDate": "2026-12-10T11:00:00.000Z",
+                "days": 30,
+                "payment": 214.45218828637354,
+                "principalPayment": 187.80989216077523,
+                "interestPayment": 26.642296125598303,
+                "remainingPrincipal": 4614.381755169289
+              },
+              {
+                "installmentNumber": 3,
+                "dueDate": "2027-01-10T11:00:00.000Z",
+                "days": 31,
+                "payment": 214.45218828637354,
+                "principalPayment": 187.99850658036877,
+                "interestPayment": 26.45368170600476,
+                "remainingPrincipal": 4426.383248588921
+              },
+              {
+                "installmentNumber": 4,
+                "dueDate": "2027-02-10T11:00:00.000Z",
+                "days": 31,
+                "payment": 214.45218828637354,
+                "principalPayment": 189.07627884069595,
+                "interestPayment": 25.375909445677582,
+                "remainingPrincipal": 4237.306969748225
+              },
+              {
+                "installmentNumber": 5,
+                "dueDate": "2027-03-10T11:00:00.000Z",
+                "days": 28,
+                "payment": 214.45218828637354,
+                "principalPayment": 192.5110645252115,
+                "interestPayment": 21.941123761162046,
+                "remainingPrincipal": 4044.7959052230135
+              },
+              {
+                "installmentNumber": 6,
+                "dueDate": "2027-04-10T10:00:00.000Z",
+                "days": 31,
+                "payment": 214.45218828637354,
+                "principalPayment": 191.26387203519778,
+                "interestPayment": 23.18831625117577,
+                "remainingPrincipal": 3853.5320331878156
+              },
+              {
+                "installmentNumber": 7,
+                "dueDate": "2027-05-10T10:00:00.000Z",
+                "days": 30,
+                "payment": 214.45218828637354,
+                "principalPayment": 193.07300371868772,
+                "interestPayment": 21.379184567685826,
+                "remainingPrincipal": 3660.459029469128
+              },
+              {
+                "installmentNumber": 8,
+                "dueDate": "2027-06-10T10:00:00.000Z",
+                "days": 31,
+                "payment": 214.45218828637354,
+                "principalPayment": 193.4672279598964,
+                "interestPayment": 20.984960326477125,
+                "remainingPrincipal": 3466.9918015092317
+              },
+              {
+                "installmentNumber": 9,
+                "dueDate": "2027-07-10T10:00:00.000Z",
+                "days": 30,
+                "payment": 214.45218828637354,
+                "principalPayment": 195.21750774375383,
+                "interestPayment": 19.23468054261971,
+                "remainingPrincipal": 3271.774293765478
+              },
+              {
+                "installmentNumber": 10,
+                "dueDate": "2027-08-10T10:00:00.000Z",
+                "days": 31,
+                "payment": 214.45218828637354,
+                "principalPayment": 195.69550962964954,
+                "interestPayment": 18.75667865672401,
+                "remainingPrincipal": 3076.0787841358283
+              },
+              {
+                "installmentNumber": 11,
+                "dueDate": "2027-09-10T10:00:00.000Z",
+                "days": 31,
+                "payment": 214.45218828637354,
+                "principalPayment": 196.81740785951266,
+                "interestPayment": 17.634780426860882,
+                "remainingPrincipal": 2879.261376276316
+              },
+              {
+                "installmentNumber": 12,
+                "dueDate": "2027-10-10T10:00:00.000Z",
+                "days": 30,
+                "payment": 214.45218828637354,
+                "principalPayment": 198.4782039385392,
+                "interestPayment": 15.973984347834355,
+                "remainingPrincipal": 2680.7831723377767
+              },
+              {
+                "installmentNumber": 13,
+                "dueDate": "2027-11-10T11:00:00.000Z",
+                "days": 31,
+                "payment": 214.45218828637354,
+                "principalPayment": 199.08358886687546,
+                "interestPayment": 15.368599419498077,
+                "remainingPrincipal": 2481.6995834709014
+              },
+              {
+                "installmentNumber": 14,
+                "dueDate": "2027-12-10T11:00:00.000Z",
+                "days": 30,
+                "payment": 214.45218828637354,
+                "principalPayment": 200.6838549808158,
+                "interestPayment": 13.768333305557741,
+                "remainingPrincipal": 2281.0157284900856
+              },
+              {
+                "installmentNumber": 15,
+                "dueDate": "2028-01-10T11:00:00.000Z",
+                "days": 31,
+                "payment": 214.45218828637354,
+                "principalPayment": 201.3754063360571,
+                "interestPayment": 13.076781950316452,
+                "remainingPrincipal": 2079.6403221540286
+              },
+              {
+                "installmentNumber": 16,
+                "dueDate": "2028-02-10T11:00:00.000Z",
+                "days": 31,
+                "payment": 214.45218828637354,
+                "principalPayment": 202.52986671347682,
+                "interestPayment": 11.922321572896726,
+                "remainingPrincipal": 1877.1104554405517
+              },
+              {
+                "installmentNumber": 17,
+                "dueDate": "2028-03-10T11:00:00.000Z",
+                "days": 29,
+                "payment": 214.45218828637354,
+                "principalPayment": 204.385219200004,
+                "interestPayment": 10.066969086369536,
+                "remainingPrincipal": 1672.7252362405477
+              },
+              {
+                "installmentNumber": 18,
+                "dueDate": "2028-04-10T10:00:00.000Z",
+                "days": 31,
+                "payment": 214.45218828637354,
+                "principalPayment": 204.86266073340548,
+                "interestPayment": 9.589527552968072,
+                "remainingPrincipal": 1467.8625755071423
+              },
+              {
+                "installmentNumber": 19,
+                "dueDate": "2028-05-10T10:00:00.000Z",
+                "days": 30,
+                "payment": 214.45218828637354,
+                "principalPayment": 206.30856714828596,
+                "interestPayment": 8.143621138087571,
+                "remainingPrincipal": 1261.5540083588564
+              },
+              {
+                "installmentNumber": 20,
+                "dueDate": "2028-06-10T10:00:00.000Z",
+                "days": 31,
+                "payment": 214.45218828637354,
+                "principalPayment": 207.21985469050804,
+                "interestPayment": 7.2323335958655,
+                "remainingPrincipal": 1054.3341536683483
+              },
+              {
+                "installmentNumber": 21,
+                "dueDate": "2028-07-10T10:00:00.000Z",
+                "days": 30,
+                "payment": 214.45218828637354,
+                "principalPayment": 208.602800173556,
+                "interestPayment": 5.849388112817549,
+                "remainingPrincipal": 845.7313534947923
+              },
+              {
+                "installmentNumber": 22,
+                "dueDate": "2028-08-10T10:00:00.000Z",
+                "days": 31,
+                "payment": 214.45218828637354,
+                "principalPayment": 209.60371470503696,
+                "interestPayment": 4.848473581336584,
+                "remainingPrincipal": 636.1276387897553
+              },
+              {
+                "installmentNumber": 23,
+                "dueDate": "2028-09-10T10:00:00.000Z",
+                "days": 31,
+                "payment": 214.45218828637354,
+                "principalPayment": 210.80534695988706,
+                "interestPayment": 3.6468413264864745,
+                "remainingPrincipal": 425.3222918298683
+              },
+              {
+                "installmentNumber": 24,
+                "dueDate": "2028-10-10T10:00:00.000Z",
+                "days": 30,
+                "payment": 214.45218828637354,
+                "principalPayment": 212.0925235166325,
+                "interestPayment": 2.35966476974105,
+                "remainingPrincipal": 213.22976831323578
+              },
+              {
+                "installmentNumber": 25,
+                "dueDate": "2028-11-10T11:00:00.000Z",
+                "days": 31,
+                "payment": 214.452188286374,
+                "principalPayment": 213.22976831323578,
+                "interestPayment": 1.222419973138208,
+                "remainingPrincipal": 0
+              }
+            ],
+            "nextPaymentDate": "2026-11-10",
+            "createdAt": "2026-10-23T16:53:24.756Z"
+          },
+          
+        ],
+        "history": []
+      }
+    },
+    "payments": {
+      "recurring": [
+        {
+          "id": "fba40a67-faee-45f6-8101-7df8ba9a8e30",
+          "status": "active",
+          "title": "Netflix subscription",
+          "type": "recurring-payment",
+          "sender": {
+            "name": "Marek Kleidman",
+            "accountNumber": "PL7410287057184030391474231002"
+          },
+          "recipient": {
+            "name": "Netflix",
+            "accountNumber": "PL9420302030000011223344556677"
+          },
+          "accountId": "primary-account",
+          "product": {
+            "id": "debit-card",
+            "name": "EuroBiznes Debit Card",
+            "type": "card"
+          },
+          "category": {
+            "id": "subscription",
+            "name": "Subscriptions"
+          },
+          "amount": 55,
+          "currency": "PLN",
+          "frequency": "monthly",
+          "startDate": "2026-09-15",
+          "nextPaymentDate": "2026-09-15",
+          "endDate": null,
+          "lastExecution": null
+        },
+        {
+          "id": "883fc5db-e18e-4807-936c-be98557a923f",
+          "status": "active",
+          "title": "Monthly rent transfer",
+          "type": "recurring-payment",
+          "sender": {
+            "name": "Marek Kleidman",
+            "accountNumber": "PL7410287057184030391474231002"
+          },
+          "recipient": {
+            "name": "Katarzyna Kowalska",
+            "accountNumber": "PL81109011223456789012345678"
+          },
+          "accountId": "primary-account",
+          "product": {
+            "id": "primary-account",
+            "name": "Primary PLN Account",
+            "type": "account"
+          },
+          "category": {
+            "id": "housing",
+            "name": "Housing"
+          },
+          "amount": 2800,
+          "currency": "PLN",
+          "frequency": "monthly",
+          "startDate": "2026-09-20",
+          "nextPaymentDate": "2026-09-20",
+          "endDate": null,
+          "lastExecution": null
+        },
+        
+      ]
+    },
+    "transactions": [
+      {
+        "id": "C992624614122365",
+        "sender": {
+          "name": "ACME Sp. z o.o.",
+          "accountNumber": "PL3012409002350000453053451934"
+        },
+        "recipient": {
+          "name": "Marek Kleidman",
+          "accountNumber": "PL7410287057184030391474231002"
+        },
+        "title": "September salary",
+        "type": "incoming-transfer",
+        "accountId": "primary-account",
+        "accountName": "Primary PLN Account",
+        "product": {
+          "id": "primary-account",
+          "name": "Primary PLN Account",
+          "type": "account"
+        },
+        "category": {
+          "id": "salary",
+          "name": "Salary"
+        },
+        "amount": 8450,
+        "date": "2026-09-01T07:30:00.000Z"
+      },
+      {
+        "id": "1792784980262184",
+        "sender": {
+          "name": "Elorion",
+          "accountNumber": null
+        },
+        "recipient": {
+          "name": "Elorion Credit Card Account",
+          "accountNumber": "PL11 1028 7057 1840 3039 1474 9901 01"
+        },
+        "title": "Loan disbursement",
+        "type": "loan-disbursement",
+        "accountId": "credit-card-account",
+        "accountName": "Elorion Credit Card Account",
+        "product": {
+          "id": "a204118d-76e6-4a5e-98b2-731008cefa5e",
+          "name": "Elorion Balance",
+          "type": "cash-loan"
+        },
+        "category": {
+          "id": "loan",
+          "name": "Loan"
+        },
+        "amount": 5000,
+        "date": "2026-10-23T19:49:34.220Z"
+      }
+    ],
+    "id": "1"
+  },
+ 
+]

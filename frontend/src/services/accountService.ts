@@ -66,6 +66,7 @@ function parseAccount(value: unknown, index: number): Account {
     identification,
     currency: value.currency,
     status: value.status,
+    isPrimary: value.isPrimary === true,
   };
 }
 

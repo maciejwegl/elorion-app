@@ -15,6 +15,7 @@ export type Account = {
   balance: number;
   interestRate?: number;
   status: string;
+  isPrimary: boolean;
 };
 
 //  Card
