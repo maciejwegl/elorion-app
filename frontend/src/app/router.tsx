@@ -1,6 +1,6 @@
 import { createBrowserRouter, Navigate, Outlet } from "react-router-dom";
-import { LoginView } from "../views/auth/LoginView";
-import { RegisterView } from "../views/auth/RegisterView";
+import { LoginView } from "../views/auth/login-view/LoginView";
+import { RegisterView } from "../views/auth/register-view/RegisterView";
 import { HomeView } from "../views/dashboard/HomeView";
 import { AuthLayout } from "./layouts/AuthLayout";
 import { DashboardLayout } from "./layouts/DashboardLayout";

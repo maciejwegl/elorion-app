@@ -16,8 +16,17 @@ INSERT INTO user_profiles (user_id, customer_id, update_status, created_at, last
   ('11111111-1111-1111-1111-111111111111', 'CUST-10001', 'VERIFIED',
    '2018-03-20T10:00:00Z', '2026-10-23T19:49:40.262Z');
 
-INSERT INTO user_personal (user_id, first_name, middle_name, last_name, date_of_birth, nationality) VALUES
-  ('11111111-1111-1111-1111-111111111111', 'Marek', 'Piotr', 'Kleidman', '1990-11-17', 'PL');
+INSERT INTO user_personal (user_id, first_name, middle_name, last_name, date_of_birth, nationality,
+                           national_id_type, national_id_number,
+                           document_type, document_number, document_issue_date, document_valid_until) VALUES
+  ('11111111-1111-1111-1111-111111111111', 'Marek', 'Piotr', 'Kleidman', '1990-11-17', 'PL',
+   'PESEL', '90111723453',
+   'ID_CARD', 'ABC123456', '2021-06-15', '2031-06-15');
+
+INSERT INTO user_consents (user_id, consent_type, accepted, version, accepted_at) VALUES
+  ('11111111-1111-1111-1111-111111111111', 'TERMS',     true,  'v1', '2018-03-20T10:00:00Z'),
+  ('11111111-1111-1111-1111-111111111111', 'PRIVACY',   true,  'v1', '2018-03-20T10:00:00Z'),
+  ('11111111-1111-1111-1111-111111111111', 'MARKETING', false, 'v1', '2018-03-20T10:00:00Z');
 
 INSERT INTO user_contact (user_id, email, phone) VALUES
   ('11111111-1111-1111-1111-111111111111', 'marek.kleidman@gmail.com', '+48 607 234 455');

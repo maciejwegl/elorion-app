@@ -1,0 +1,114 @@
+.register-text {
+  font-size: var(--fs-body-lg);
+}
+
+#register-view .form-progress {
+  margin-bottom: var(--space-xl);
+}
+
+#register-view .form-progress__title {
+  color: var(--text-card-primary);
+}
+
+#register-view .form-progress__label {
+  color: var(--text-card-muted);
+}
+
+.register-step {
+  display: grid;
+  gap: 1rem;
+  padding-top: 3rem;
+}
+
+#register-view .input-field {
+  align-content: start;
+}
+
+.register-step .row {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-bottom: 2rem;
+
+  @media (min-width: 520px) {
+    display: grid;
+  }
+}
+
+.register-consents {
+  display: grid;
+  gap: 1.2rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.register-consents legend {
+  padding: 0 0.6rem;
+  color: var(--text-card-primary);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+}
+
+.register-consents__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  color: var(--text-card-primary);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+
+.register-consents__item input {
+  width: 1.8rem;
+  min-width: 1.8rem;
+  min-height: 1.8rem;
+  margin-top: 0.1rem;
+  accent-color: var(--color-brand);
+}
+
+.phone-verification {
+  gap: 1.5rem;
+}
+
+.phone-verification__heading {
+  color: var(--text-card-primary);
+  font-size: var(--fs-h3);
+  letter-spacing: var(--ls-heading);
+}
+
+.phone-verification__description,
+.phone-verification__hint {
+  color: var(--text-card-muted);
+  line-height: 1.5;
+}
+
+.phone-verification__phone {
+  color: var(--text-card-primary);
+  font-weight: var(--fw-semibold);
+}
+
+.phone-verification__hint {
+  font-size: var(--fs-small);
+}
+
+.phone-verification__resend {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-green);
+  font: inherit;
+  font-weight: var(--fw-semibold);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.phone-verification__resend:hover {
+  color: var(--text-card-primary);
+}
+
+.phone-verification__resend:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
