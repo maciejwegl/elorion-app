@@ -1,0 +1,44 @@
+.form-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.form-progress__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.form-progress__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.form-progress__label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.form-progress__track {
+  display: flex;
+  gap: 5px;
+  width: 100%;
+}
+
+.form-progress__segment {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background-color: var(--color-border);
+  transition: background-color 200ms ease;
+}
+
+.form-progress__segment.is-active {
+  background-color: #eb5e28;
+}

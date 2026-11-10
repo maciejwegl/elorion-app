@@ -351,6 +351,11 @@ select:focus-visible,
 
 /* FORM BUTTONS */
 
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+}
+
 .square-btn {
   padding: 0.8rem 2rem;
   border: 3px solid transparent;

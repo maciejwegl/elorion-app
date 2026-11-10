@@ -87,12 +87,17 @@ CREATE TABLE user_personal (
   last_name         VARCHAR(100) NOT NULL,
   date_of_birth    DATE NOT NULL,
   nationality      CHAR(2),
-  pesel            VARCHAR(11) UNIQUE,
+  national_id_type   VARCHAR(20),
+  national_id_number VARCHAR(30),
   document_type    VARCHAR(30),
   document_number  VARCHAR(50),
+  document_issue_date  DATE,
   document_valid_until DATE,
   created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+  UNIQUE (national_id_type, national_id_number),
+  CHECK (national_id_type IS DISTINCT FROM 'PESEL' OR national_id_number ~ '^[0-9]{11}$')
 );
 
 CREATE TABLE user_contact (
@@ -115,6 +120,18 @@ CREATE TABLE user_addresses (
   country           CHAR(2) NOT NULL DEFAULT 'PL',
   created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE user_consents (
+  id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id          UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  consent_type     VARCHAR(30) NOT NULL
+                   CHECK (consent_type IN ('TERMS','PRIVACY','MARKETING')),
+  accepted         BOOLEAN NOT NULL,
+  version          VARCHAR(20) NOT NULL,
+  accepted_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+  UNIQUE (user_id, consent_type, version)
 );
 
 CREATE TABLE user_settings (
