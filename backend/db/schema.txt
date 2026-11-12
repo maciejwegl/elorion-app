@@ -426,3 +426,5 @@ CREATE TABLE exchange_rates (
   source          TEXT NOT NULL DEFAULT 'NBP-A',
   fetched_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+
