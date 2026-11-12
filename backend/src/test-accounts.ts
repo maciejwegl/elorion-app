@@ -1,5 +1,5 @@
-import { findAccountByUserId } from "./repositories/accounts.repository";
 import { pool } from "./config/database";
+import { getAccountsByUserId } from "./services/accounts.service";
 
 async function testAccountsRepository() {
   try {
@@ -12,7 +12,7 @@ async function testAccountsRepository() {
 
     const userId = result.rows[0].id;
 
-    const accounts = await findAccountByUserId(userId);
+    const accounts = await getAccountsByUserId(userId);
 
     console.log("Accounts found:", accounts.length);
     console.log(accounts);
