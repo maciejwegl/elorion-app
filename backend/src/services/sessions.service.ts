@@ -3,7 +3,7 @@ import {
   createSession,
   findSessionByTokenHash,
 } from "../repositories/sessions.repository";
-import { generateSessionToken, hashSessionToken } from "../utils/session-token";
+import { generateSecureToken, hashSecureToken } from "../utils/security-token";
 
 export async function getAuthUserBySessionToken(
   sessionToken: string,
@@ -12,7 +12,7 @@ export async function getAuthUserBySessionToken(
     return null;
   }
 
-  const tokenHash = hashSessionToken(sessionToken);
+  const tokenHash = hashSecureToken(sessionToken);
 
   const session = await findSessionByTokenHash(tokenHash);
 
@@ -29,9 +29,9 @@ export async function createUserSession(
   userId: string,
   expiresAt: Date,
 ): Promise<string> {
-  const sessionToken = generateSessionToken();
+  const sessionToken = generateSecureToken();
 
-  const tokenHash = hashSessionToken(sessionToken);
+  const tokenHash = hashSecureToken(sessionToken);
 
   await createSession(userId, tokenHash, expiresAt);
 

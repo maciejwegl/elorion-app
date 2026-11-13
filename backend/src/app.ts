@@ -1,7 +1,7 @@
 import express from "express";
 import healthRouter from "./routes/health.routes";
 import { errorHandler, notFoundHandler } from "./middleware/error.middleware";
-import accountsRouter from "./routes/accounts.routrs";
+import accountsRouter from "./routes/accounts.routes";
 
 const app = express();
 
