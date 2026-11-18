@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import logo from "../../../assets/img/elorion_logo_transparent.png";
 import "../auth.css";
 import "../login.css";
@@ -8,6 +8,12 @@ import {
   validateCustomerId,
   validateLoginPassword,
 } from "./validation/loginValidation";
+import { OtpVerificationForm } from "../components/OtpVerificationForm";
+import {
+  login,
+  resendLoginOtp,
+  verifyLoginOtp,
+} from "../../../services/authService";
 
 type LoginErrors = {
   customerId?: string;
@@ -20,10 +26,15 @@ type TouchedFields = {
 };
 
 export function LoginView() {
+  const navigate = useNavigate();
+
   const [customerId, setCustomerId] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<LoginErrors>({});
   const [loginError, setLoginError] = useState("");
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [otpChallengeId, setOtpChallengeId] = useState<string | null>(null);
+
   const [touched, setTouched] = useState<TouchedFields>({
     customerId: false,
     password: false,
@@ -67,8 +78,14 @@ export function LoginView() {
     }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>): void {
+  async function handleSubmit(
+    event: FormEvent<HTMLFormElement>,
+  ): Promise<void> {
     event.preventDefault();
+
+    if (otpChallengeId || isLoggingIn) {
+      return;
+    }
 
     const nextErrors: LoginErrors = {
       customerId: validateCustomerId(customerId),
@@ -83,7 +100,54 @@ export function LoginView() {
       return;
     }
 
-    setLoginError("Login is not available yet.");
+    setIsLoggingIn(true);
+
+    try {
+      const result = await login(customerId, password);
+
+      if (result.status === "OTP_REQUIRED") {
+        setOtpChallengeId(result.challengeId);
+        return;
+      }
+
+      if (result.status === "AUTHENTICATED") {
+        navigate("/app/home", { replace: true });
+        return;
+      }
+
+      setLoginError("Could not log in. Please check your credentials.");
+    } catch {
+      setLoginError("Could not log in. Please try again.");
+    } finally {
+      setPassword("");
+      setIsLoggingIn(false);
+    }
+  }
+
+  async function handleVerifyCode(code: string): Promise<void> {
+    if (!otpChallengeId) {
+      throw new Error("No active OTP challenge.");
+    }
+
+    await verifyLoginOtp(otpChallengeId, code);
+    navigate("/app/home", { replace: true });
+  }
+
+  async function handleResendCode(): Promise<void> {
+    if (!otpChallengeId) {
+      throw new Error("No active OTP challenge.");
+    }
+
+    const result = await resendLoginOtp(otpChallengeId);
+    setOtpChallengeId(result.challengeId);
+  }
+
+  function handleBackToLogin(): void {
+    setOtpChallengeId(null);
+    setPassword("");
+    setLoginError("");
+    setErrors({});
+    setTouched({ customerId: false, password: false });
   }
 
   return (
@@ -103,73 +167,95 @@ export function LoginView() {
             </h1>
           </header>
 
-          <div className="login-fields">
-            <InputField
-              id="login-customer-id"
-              name="customerNumber"
-              label="Customer number"
-              type="text"
-              onChange={(event) => handleCustomerIdChange(event.target.value)}
-              onBlur={handleCustomerIdBlur}
-              error={errors.customerId}
-              value={customerId}
-              inputMode="numeric"
-              autoComplete="username"
-              maxLength={8}
-              required
+          {otpChallengeId ? (
+            <OtpVerificationForm
+              title="Verify your device"
+              description="We sent a verification code to your phone. Enter it below to continue."
+              onVerifyCode={handleVerifyCode}
+              onResendCode={handleResendCode}
+              onBack={handleBackToLogin}
             />
-            <InputField
-              id="login-password"
-              name="password"
-              label="Password"
-              type="password"
-              onChange={(event) => handlePasswordChange(event.target.value)}
-              onBlur={handlePasswordBlur}
-              error={errors.password}
-              value={password}
-              autoComplete="current-password"
-              required
-            />
-          </div>
+          ) : (
+            <>
+              <div className="login-fields">
+                <InputField
+                  id="login-customer-id"
+                  name="customerNumber"
+                  label="Customer number"
+                  type="text"
+                  onChange={(event) =>
+                    handleCustomerIdChange(event.target.value)
+                  }
+                  onBlur={handleCustomerIdBlur}
+                  error={errors.customerId}
+                  value={customerId}
+                  inputMode="numeric"
+                  autoComplete="username"
+                  maxLength={8}
+                  required
+                />
 
-          <div className="form-actions align-right">
-            <button type="submit" className="operation-btn operation-btn--next">
-              Log in
-            </button>
-          </div>
+                <InputField
+                  id="login-password"
+                  name="password"
+                  label="Password"
+                  type="password"
+                  onChange={(event) => handlePasswordChange(event.target.value)}
+                  onBlur={handlePasswordBlur}
+                  error={errors.password}
+                  value={password}
+                  autoComplete="current-password"
+                  required
+                />
+              </div>
 
-          <p
-            className="error-text"
-            id="error-login"
-            data-error="login"
-            role="alert"
-            aria-live="assertive"
-          >{loginError}</p>
-          <div className="login-actions">
-            <p className="login-actions-reset">
-              <span>Forgot password?</span>
-              <button
-                className="text-button"
-                type="button"
-                id="btn-reset-pin"
-                aria-label="Reset password"
+              <div className="form-actions align-right">
+                <button
+                  type="submit"
+                  className="operation-btn operation-btn--next"
+                  disabled={isLoggingIn}
+                >
+                  {isLoggingIn ? "Logging in..." : "Log in"}
+                </button>
+              </div>
+
+              <p
+                className="error-text"
+                id="error-login"
+                data-error="login"
+                role="alert"
+                aria-live="assertive"
               >
-                Reset password
-              </button>
-            </p>
+                {loginError}
+              </p>
 
-            <p className="login-actions-register">
-              <span>Don't have an account yet?</span>
-              <Link
-                className="text-button"
-                to="/register"
-                id="btn-signup"
-                aria-label="Sign up button"
-              >
-                Sign up
-              </Link>
-            </p>
-          </div>
+              <div className="login-actions">
+                <p className="login-actions-reset">
+                  <span>Forgot password?</span>
+                  <button
+                    className="text-button"
+                    type="button"
+                    id="btn-reset-pin"
+                    aria-label="Reset password"
+                  >
+                    Reset password
+                  </button>
+                </p>
+
+                <p className="login-actions-register">
+                  <span>Don't have an account yet?</span>
+                  <Link
+                    className="text-button"
+                    to="/register"
+                    id="btn-signup"
+                    aria-label="Sign up button"
+                  >
+                    Sign up
+                  </Link>
+                </p>
+              </div>
+            </>
+          )}
         </form>
       </div>
     </section>

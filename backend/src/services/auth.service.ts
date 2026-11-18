@@ -1,7 +1,7 @@
 import {
   findCredentialsByCustomerNumber,
   recordFailedLoginAttempt,
-  recordSuccessfulyLogin,
+  recordSuccessfulLogin,
 } from "../repositories/auth.repository";
 import { verifyPassword } from "../utils/password";
 import { findTrustedDevice } from "./trusted-devices.service";
@@ -23,7 +23,7 @@ export type LoginCredentials =
       status: "INVALID_CREDENTIALS";
     };
 
-export async function varifyLoginCredentials(
+export async function verifyLoginCredentials(
   customerNumber: string,
   password: string,
   deviceToken?: string,
@@ -68,7 +68,7 @@ export async function varifyLoginCredentials(
     };
   }
 
-  await recordSuccessfulyLogin(user.id);
+  await recordSuccessfulLogin(user.id);
 
   return {
     status: "TRUSTED_DEVICE",

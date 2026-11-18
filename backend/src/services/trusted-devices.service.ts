@@ -53,5 +53,5 @@ export async function revokeDeviceForUser(
   userId: string,
   deviceId: string,
 ): Promise<boolean> {
-  return revokeTrustedDevice(deviceId, userId);
+  return revokeTrustedDevice(userId, deviceId);
 }

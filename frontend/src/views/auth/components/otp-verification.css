@@ -1,0 +1,47 @@
+.otp-verification {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.otp-verification__heading {
+  color: var(--text-card-primary);
+  font-size: var(--fs-h3);
+  letter-spacing: var(--ls-heading);
+}
+
+.otp-verification__description,
+.otp-verification__hint {
+  color: var(--text-card-muted);
+  line-height: 1.5;
+}
+
+.otp-verification__hint {
+  font-size: var(--fs-small);
+}
+
+.otp-verification .error-text {
+  color: var(--color-danger);
+  font-size: var(--fs-small);
+  padding-top: 0.5rem;
+}
+
+.otp-verification__resend {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-green);
+  font: inherit;
+  font-weight: var(--fw-semibold);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.otp-verification__resend:hover {
+  color: var(--text-card-primary);
+}
+
+.otp-verification__resend:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
