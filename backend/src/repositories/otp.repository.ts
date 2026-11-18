@@ -47,7 +47,7 @@ type OtpAttemptResult = {
 
 // Create new OTP
 
-export async function createOtpChallenge(
+export async function insertOtpChallenge(
   challenge: OtpChallengeInput,
 ): Promise<void> {
   await pool.query(

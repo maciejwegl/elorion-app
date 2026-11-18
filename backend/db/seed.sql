@@ -5,6 +5,8 @@
 --   hasło:         Elorion!Test#2026   (Argon2id)
 --   telefon OTP:   +48 607 234 455     (MockSmsProvider loguje kod w konsoli backendu)
 
+
+
 BEGIN;
 
 INSERT INTO users (id, external_id, customer_number, password_hash, last_login, created_at) VALUES

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
-  createOtpChallenge as saveOtpChallenge,
+  insertOtpChallenge,
   findOtpChallengeById,
   markExpiredOtp,
   markVerifiedOtp,
@@ -61,7 +61,7 @@ export type CreateOtpChallenge = {
   expiresAt: Date;
 };
 
-function matchesOtpContext(
+export function matchesOtpContext(
   challenge: OtpChallengeRow,
   context: OtpChallengeContext,
 ): boolean {
@@ -140,7 +140,7 @@ export async function createOtpChallenge(
 
   const codeHash = hashOtpCode(code, challengeId);
 
-  await saveOtpChallenge({
+  await insertOtpChallenge({
     id: challengeId,
     purpose: input.purpose,
     userId: "userId" in input ? input.userId : null,
