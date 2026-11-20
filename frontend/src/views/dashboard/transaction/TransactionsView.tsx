@@ -3,7 +3,7 @@ import "../../../components/shared/dropdown/dropdown.css";
 import { TransactionsSummary } from "./components/TransactionsSummary";
 import { TransactionFilters } from "./components/TransactionFilters";
 import { TransactionsList } from "./components/TransactionsList";
-import type { TransactionsData } from "../../../types/transaction";
+import type { TransactionsData } from "../../../types/transaction-types";
 import { useEffect, useState } from "react";
 import { fetchTransactions } from "../../../services/accountService";
 

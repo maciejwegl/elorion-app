@@ -1,4 +1,4 @@
-import type { ContactInfo } from "../RegisterView";
+import type { ContactInfo } from "../../../../types/register-types";
 import type { ContactInfoErrors } from "../steps/ContactInfoStep";
 
 export const COUNTRY_OPTIONS = [

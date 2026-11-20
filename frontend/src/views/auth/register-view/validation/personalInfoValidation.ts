@@ -1,4 +1,4 @@
-import type { PersonalInfo } from "../RegisterView";
+import type { PersonalInfo } from "../../../../types/register-types";
 
 type PersonalInfoErrors = Partial<Record<keyof PersonalInfo, string>>;
 

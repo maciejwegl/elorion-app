@@ -83,3 +83,22 @@ export async function recordFailedLoginAttempt(
 
   return result.rows[0] ?? null;
 }
+
+export async function isNationalIdRegistered(
+  nationalIdType: "PESEL" | "OTHER",
+  nationalIdNumber: string,
+): Promise<boolean> {
+  const result = await pool.query<{ exists: boolean }>(
+    `
+    SELECT EXISTS (
+      SELECT 1
+      FROM user_personal
+      WHERE national_id_type = $1
+        AND national_id_number = $2
+    ) AS exists
+    `,
+    [nationalIdType, nationalIdNumber],
+  );
+
+  return result.rows[0]?.exists ?? false;
+}

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { InputField } from "../../components/InputField";
-import type { PersonalInfo } from "../RegisterView";
+import type { PersonalInfo } from "../../../../types/register-types";
 import {
   NATIONALITY_OPTIONS,
   validatePersonalInfo,
@@ -9,6 +9,8 @@ import {
 type PersonalInfoStepProps = {
   initialValues: PersonalInfo;
   onNext: (data: PersonalInfo) => void;
+  serverError?: string;
+  onClearServerError: () => void;
 };
 
 type PersonalInfoTouched = Partial<Record<keyof PersonalInfo, boolean>>;
@@ -17,6 +19,8 @@ type PersonalInfoErrors = Partial<Record<keyof PersonalInfo, string>>;
 export function PersonalInfoStep({
   initialValues,
   onNext,
+  serverError,
+  onClearServerError,
 }: PersonalInfoStepProps) {
   const [values, setValues] = useState<PersonalInfo>(initialValues);
   const [errors, setErrors] = useState<PersonalInfoErrors>({});
@@ -24,12 +28,19 @@ export function PersonalInfoStep({
   const [triedToContinue, setTriedToContinue] = useState(false);
 
   function getVisibleError(field: keyof PersonalInfo): string | undefined {
+    if (field === "nationalIdNumber" && serverError) {
+      return serverError;
+    }
     return touched[field] || triedToContinue ? errors[field] : undefined;
   }
 
   function handleChange(field: keyof PersonalInfo, value: string): void {
     const nextValues = { ...values, [field]: value };
     setValues(nextValues);
+
+    if (field === "nationalIdNumber" || field === "nationalIdType") {
+      onClearServerError();
+    }
 
     if (touched[field] || triedToContinue) {
       setErrors(validatePersonalInfo(nextValues));

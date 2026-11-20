@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ProductSlider } from "../components/product-slider/ProductSlider";
 import "./products-card.css";
-import type { ProductsData } from "../../../../types/products";
+import type { ProductsData } from "../../../../types/products-types";
 import { useEffect, useState } from "react";
 import { fetchProducts } from "../../../../services/accountService";
 

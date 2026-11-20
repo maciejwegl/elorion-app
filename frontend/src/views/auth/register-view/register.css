@@ -91,3 +91,20 @@
   color: var(--color-danger);
   font-size: var(--fs-small);
 }
+
+/* Register confirmation */
+.register-confirmation-data {
+  display: grid;
+  gap: 2rem;
+  place-items: center;
+  padding-bottom: 4rem;
+}
+
+.register-customer-number {
+  display: flex;
+  gap: 1rem;
+}
+
+.register-confirmation .login-actions {
+  text-align: center;
+}

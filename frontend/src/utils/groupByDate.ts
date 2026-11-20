@@ -1,4 +1,4 @@
-import { getDateKey } from "./formatters";
+import { getDateKey } from "./dateUtils";
 
 export function groupByDate<T>(
   items: T[],

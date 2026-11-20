@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
-import type { Transaction } from "../../../../types/transaction";
+import type { Transaction } from "../../../../types/transaction-types";
 import { formatCurrency } from "../../../../utils/formatCurrency";
-import { formatHourMinute } from "../../../../utils/formatters";
+import { formatHourMinute } from "../../../../utils/dateUtils";
 import { getTransactionCategory } from "../../../../utils/transactionCategories";
 
 type TransactionRowProps = {

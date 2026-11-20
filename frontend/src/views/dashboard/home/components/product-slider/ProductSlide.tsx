@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { ProductItem } from "../../../../../types/products";
+import type { ProductItem } from "../../../../../types/products-types";
 import { ProductListItem } from "./ProductListItem";
 
 type ProductSlideProps = {

@@ -1,11 +1,11 @@
 import type { CSSProperties } from "react";
 import { getTransactionCategory } from "../../../../utils/transactionCategories";
-import type { Transaction } from "../../../../types/transaction";
+import type { Transaction } from "../../../../types/transaction-types";
 import { formatCurrency } from "../../../../utils/formatCurrency";
 import {
   formatHourMinute,
   formatTransactionDate,
-} from "../../../../utils/formatters";
+} from "../../../../utils/dateUtils";
 
 type TransactionDetailsProps = {
   isOpenDetails: boolean;

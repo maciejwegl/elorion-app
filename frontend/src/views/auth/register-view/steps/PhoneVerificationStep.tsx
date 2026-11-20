@@ -1,57 +1,30 @@
 import { useState } from "react";
-import { OtpVerificationForm } from "../../components/OtpVerificationForm";
-
-type VerificationStatus = "ready" | "sending" | "sent";
 
 type PhoneVerificationStepProps = {
   maskedPhone: string;
   onBack: () => void;
   onSendCode: () => Promise<void>;
-  onVerifyCode: (code: string) => Promise<void>;
 };
 
 export function PhoneVerificationStep({
   maskedPhone,
   onBack,
   onSendCode,
-  onVerifyCode,
 }: PhoneVerificationStepProps) {
-  const [status, setStatus] = useState<VerificationStatus>("ready");
+  const [isSending, setIsSending] = useState(false);
   const [sendError, setSendError] = useState<string | undefined>();
 
-  const isSending = status === "sending";
-
   async function handleSendCode() {
-    const prevStatus = status;
-
     setSendError(undefined);
-    setStatus("sending");
+    setIsSending(true);
 
     try {
       await onSendCode();
-      setStatus("sent");
     } catch {
-      setSendError("Could not verify the code. Please try again.");
-      setStatus(prevStatus);
+      setSendError("Could not send the verification code. Please try again.");
+    } finally {
+      setIsSending(false);
     }
-  }
-
-  async function handleResendCode() {
-    await onSendCode();
-  }
-
-  if (status === "sent") {
-    return (
-      <div className="register-step">
-        <OtpVerificationForm
-          title="Phone number verification"
-          description={`We sent a verification code to ${maskedPhone}. Enter it below and select "Verify" to continue.`}
-          onVerifyCode={onVerifyCode}
-          onResendCode={handleResendCode}
-          onBack={onBack}
-        />
-      </div>
-    );
   }
 
   return (
