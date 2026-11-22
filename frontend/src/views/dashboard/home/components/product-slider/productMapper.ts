@@ -3,13 +3,13 @@ import type {
   ActiveLoan,
   Card,
   ProductItem,
-} from "../../../../../types/products";
+} from "../../../../../types/products-types";
 import {
   formatAccountIdentifier,
   maskCardNumber,
 } from "../../../../../utils/accountHelpers";
 import { formatCurrency } from "../../../../../utils/formatCurrency";
-import { formatCardDate, formatDate } from "../../../../../utils/formatters";
+import { formatCardDate, formatDate } from "../../../../../utils/dateUtils";
 import {
   getAccountIcon,
   getCardVisual,

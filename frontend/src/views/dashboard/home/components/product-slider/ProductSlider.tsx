@@ -1,4 +1,4 @@
-import type { ProductsData } from "../../../../../types/products";
+import type { ProductsData } from "../../../../../types/products-types";
 import "./product-slider.css";
 import { mapAccount, mapCard, mapLoan } from "./productMapper";
 import { ProductSlide } from "./ProductSlide";

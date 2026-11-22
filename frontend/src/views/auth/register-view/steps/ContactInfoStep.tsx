@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { InputField } from "../../components/InputField";
-import type { ContactInfo } from "../RegisterView";
+import type { ContactInfo } from "../../../../types/register-types";
 import {
   COUNTRY_OPTIONS,
   validateContactInfo,

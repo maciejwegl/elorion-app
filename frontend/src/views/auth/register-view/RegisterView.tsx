@@ -7,45 +7,16 @@ import { useState } from "react";
 import { PersonalInfoStep } from "./steps/PersonalInfoStep";
 import { ContactInfoStep } from "./steps/ContactInfoStep";
 import { PhoneVerificationStep } from "./steps/PhoneVerificationStep";
-import {
-  createAccount,
-  sendSmsCode,
-  verifySmsCode,
-} from "../../../services/authorization";
 import { PasswordStep } from "./steps/PasswordStep";
-
-export type PersonalInfo = {
-  firstName: string;
-  middleName?: string;
-  lastName: string;
-  dateOfBirth: string;
-  nationality: string;
-  nationalIdType: "PESEL" | "OTHER";
-  nationalIdNumber: string;
-  documentType: "ID_CARD" | "PASSPORT";
-  documentNumber: string;
-  documentIssueDate: string;
-  documentValidUntil: string;
-};
-
-export type ContactInfo = {
-  street: string;
-  buildingNumber: string;
-  apartmentNumber?: string;
-  postalCode: string;
-  city: string;
-  country: string;
-  email: string;
-  phone: string;
-  termsAccepted: boolean;
-  privacyAccepted: boolean;
-  marketingConsent?: boolean;
-};
-
-export type RegistrationDraft = {
-  personalInfo: PersonalInfo;
-  contactInfo: ContactInfo;
-};
+import { OtpVerificationForm } from "../components/OtpVerificationForm";
+import {
+  completeRegistration,
+  register,
+  resendRegistrationOtp,
+  verifyRegistrationOtp,
+} from "../../../services/authService";
+import type { RegistrationDraft } from "../../../types/register-types";
+import { ApiError } from "../../../services/apiError";
 
 const INITIAL_REGISTRATION_DRAFT: RegistrationDraft = {
   personalInfo: {
@@ -79,10 +50,17 @@ const INITIAL_REGISTRATION_DRAFT: RegistrationDraft = {
 
 export function RegisterView() {
   const [step, setStep] = useState<number>(1);
-
   const [registrationDraft, setRegistrationDraft] = useState<RegistrationDraft>(
     INITIAL_REGISTRATION_DRAFT,
   );
+  const [otpChallengeId, setOtpChallengeId] = useState<string | null>(null);
+  const [customerNumber, setCustomerNumber] = useState<string | null>(null);
+  const [registrationError, setRegistrationError] = useState<string | null>(
+    null,
+  );
+  const [nationalIdServerError, setNationalIdServerError] = useState<
+    string | null
+  >(null);
 
   function updateRegistrationDraft<K extends keyof RegistrationDraft>(
     step: K,
@@ -106,16 +84,98 @@ export function RegisterView() {
   }
 
   async function handleSendCode(): Promise<void> {
-    sendSmsCode();
+    setRegistrationError(null);
+    setNationalIdServerError(null);
+
+    try {
+      const result = await register(registrationDraft);
+      setOtpChallengeId(result.challengeId);
+    } catch (error) {
+      if (
+        error instanceof ApiError &&
+        error.code === "NATIONAL_ID_ALREADY_REGISTERED"
+      ) {
+        setNationalIdServerError(error.message);
+        setStep(1);
+        return;
+      }
+
+      setRegistrationError(
+        "We couldn't start your registration. Please try again.",
+      );
+    }
   }
 
-  async function handleVerifyCode(): Promise<void> {
-    verifySmsCode();
+  async function handleVerifyCode(code: string): Promise<void> {
+    if (!otpChallengeId) {
+      throw new Error("No active OTP challenge.");
+    }
+
+    await verifyRegistrationOtp(otpChallengeId, code);
     handleNextStep();
   }
 
-  async function handleCreateAccount(): Promise<void> {
-    createAccount();
+  async function handleResendCode(): Promise<void> {
+    if (!otpChallengeId) {
+      throw new Error("No active OTP challenge.");
+    }
+
+    const result = await resendRegistrationOtp(otpChallengeId);
+    setOtpChallengeId(result.challengeId);
+  }
+
+  async function handleCreateAccount(password: string): Promise<void> {
+    if (!otpChallengeId) {
+      setRegistrationError("No verified registration challenge found.");
+      return;
+    }
+    setRegistrationError(null);
+
+    try {
+      const result = await completeRegistration(otpChallengeId, password);
+      setCustomerNumber(result.customerNumber);
+    } catch {
+      setRegistrationError(
+        "We couldn't complete your registration. Please try again.",
+      );
+    }
+  }
+
+  if (customerNumber) {
+    return (
+      <section id="register-view" className="login-view">
+        <div className="container-lg">
+          <div className="register-confirmation">
+            <div className="login-form">
+              <header className="login-header">
+                <img src={logo} alt="Elorion" className="logo" />
+                <h1 className="login-heading">Registration completed</h1>
+                <p className="register-text">
+                  Your Elorion account has been successfully created.
+                </p>
+              </header>
+
+              <div className="register-confirmation-data">
+                <div className="register-customer-number">
+                  <p>Your customer number:</p>
+                  <strong>{customerNumber}</strong>
+                </div>
+                <p>Keep this number safe. You will need it to log in.</p>
+              </div>
+
+              <div className="login-actions">
+                <Link
+                  to="/login"
+                  className="operation-btn operation-btn--next "
+                >
+                  Go to login
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
   }
 
   return (
@@ -152,6 +212,8 @@ export function RegisterView() {
                   updateRegistrationDraft("personalInfo", data);
                   handleNextStep();
                 }}
+                serverError={nationalIdServerError ?? undefined}
+                onClearServerError={() => setNationalIdServerError(null)}
               />
             )}
 
@@ -168,20 +230,36 @@ export function RegisterView() {
             )}
 
             {/* Step 3 - Phone verification step */}
-            {step === 3 && (
-              <PhoneVerificationStep
-                maskedPhone=""
-                onBack={handlePreviousStep}
-                onSendCode={handleSendCode}
-                onVerifyCode={handleVerifyCode}
-              />
-            )}
+            {step === 3 &&
+              (otpChallengeId ? (
+                <div className="register-step">
+                  <OtpVerificationForm
+                    title="Phone number verification"
+                    description={`We sent a verification code to ${registrationDraft.contactInfo.phone}. Enter it below and select "Verify" to continue.`}
+                    onVerifyCode={handleVerifyCode}
+                    onResendCode={handleResendCode}
+                    onBack={() => setOtpChallengeId(null)}
+                  />
+                </div>
+              ) : (
+                <PhoneVerificationStep
+                  maskedPhone={registrationDraft.contactInfo.phone}
+                  onBack={handlePreviousStep}
+                  onSendCode={handleSendCode}
+                />
+              ))}
 
             {step === 4 && (
               <PasswordStep
                 onBack={handlePreviousStep}
                 onCreateAccount={handleCreateAccount}
               />
+            )}
+
+            {registrationError && (
+              <p className="form-error" role="alert">
+                {registrationError}
+              </p>
             )}
           </div>
 

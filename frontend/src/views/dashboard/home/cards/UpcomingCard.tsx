@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import "./upcoming-card.css";
-import type { PaymentsData, Payment } from "../../../../types/payment";
+import type { PaymentsData, Payment } from "../../../../types/payment-types";
 import { useEffect, useState } from "react";
-import { formatTransactionDate } from "../../../../utils/formatters";
+import { formatTransactionDate } from "../../../../utils/dateUtils";
 import { OperationsGroup } from "../components/OperationsGroup";
 import { UpcomingPaymentRow } from "../components/UpcomingPaymentsRow";
 import { groupByDate } from "../../../../utils/groupByDate";

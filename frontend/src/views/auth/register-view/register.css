@@ -77,8 +77,7 @@
   letter-spacing: var(--ls-heading);
 }
 
-.phone-verification__description,
-.phone-verification__hint {
+.phone-verification__description {
   color: var(--text-card-muted);
   line-height: 1.5;
 }
@@ -88,27 +87,24 @@
   font-weight: var(--fw-semibold);
 }
 
-.phone-verification__hint {
+.phone-verification__error {
+  color: var(--color-danger);
   font-size: var(--fs-small);
 }
 
-.phone-verification__resend {
-  justify-self: start;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-accent-green);
-  font: inherit;
-  font-weight: var(--fw-semibold);
-  text-decoration: underline;
-  cursor: pointer;
+/* Register confirmation */
+.register-confirmation-data {
+  display: grid;
+  gap: 2rem;
+  place-items: center;
+  padding-bottom: 4rem;
 }
 
-.phone-verification__resend:hover {
-  color: var(--text-card-primary);
+.register-customer-number {
+  display: flex;
+  gap: 1rem;
 }
 
-.phone-verification__resend:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.register-confirmation .login-actions {
+  text-align: center;
 }

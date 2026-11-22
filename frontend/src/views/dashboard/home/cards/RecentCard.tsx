@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
 import "./recent-card.css";
-import { formatTransactionDate } from "../../../../utils/formatters";
+import { formatTransactionDate } from "../../../../utils/dateUtils";
 import type {
   TransactionsData,
   Transaction,
-} from "../../../../types/transaction";
+} from "../../../../types/transaction-types";
 import { useEffect, useState } from "react";
 import { fetchTransactions } from "../../../../services/accountService";
 import { RecentTransactionRow } from "../components/RecentTransactionRow";

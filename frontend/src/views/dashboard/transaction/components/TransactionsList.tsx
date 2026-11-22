@@ -5,11 +5,11 @@ import { TransactionRow } from "./TransactionRow";
 import {
   formatDateTimeLong,
   formatTransactionDate,
-} from "../../../../utils/formatters";
+} from "../../../../utils/dateUtils";
 import { TransactionDetails } from "./TransactionsDetails";
 import { useState } from "react";
 import { TransactionsToolbar } from "./TransactionsToolbar";
-import type { Transaction } from "../../../../types/transaction";
+import type { Transaction } from "../../../../types/transaction-types";
 
 type TransactionsListProps = {
   transactions: Transaction[];

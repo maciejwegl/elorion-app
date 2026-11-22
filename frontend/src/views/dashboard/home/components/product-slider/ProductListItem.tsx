@@ -1,4 +1,4 @@
-import type { ProductItem } from "../../../../../types/products";
+import type { ProductItem } from "../../../../../types/products-types";
 
 export function ProductListItem({ item }: { item: ProductItem }) {
   return (

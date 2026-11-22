@@ -1,4 +1,4 @@
-import type { Transaction } from "../../../../types/transaction";
+import type { Transaction } from "../../../../types/transaction-types";
 import { formatCurrency } from "../../../../utils/formatCurrency";
 import { getTransactionCategory } from "../../../../utils/transactionCategories";
 import type { CSSProperties } from "react";

@@ -2,14 +2,16 @@
 --
 -- Dane logowania testowego:
 --   numer klienta: 48271936
---   hasło:         Elorion!Test#2026   (hash bcrypt, koszt 12)
+--   hasło:         Elorion!Test#2026   (Argon2id)
 --   telefon OTP:   +48 607 234 455     (MockSmsProvider loguje kod w konsoli backendu)
+
+
 
 BEGIN;
 
 INSERT INTO users (id, external_id, customer_number, password_hash, last_login, created_at) VALUES
   ('11111111-1111-1111-1111-111111111111', '1', '48271936',
-   crypt('Elorion!Test#2026', gen_salt('bf', 12)),
+   '$argon2id$v=19$m=19456,t=2,p=1$ywlHlKSlI/grcgS4yNycfA$oX5Qqg9zlLgxxFZY8gltQ2MEzY74hwvsChYp6c0Y/Ks',
    '2026-09-05T08:15:00Z', '2018-03-20T10:00:00Z');
 
 INSERT INTO user_profiles (user_id, customer_id, update_status, created_at, last_updated_at) VALUES

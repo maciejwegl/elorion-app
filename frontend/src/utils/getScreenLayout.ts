@@ -1,4 +1,4 @@
-import type { ComponentState, ScreenLayout } from "../types/layouts";
+import type { ComponentState, ScreenLayout } from "../types/layouts-types";
 
 export function getScreenState(): ComponentState {
   const { innerWidth: width, innerHeight: height } = window;

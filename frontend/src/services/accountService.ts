@@ -1,10 +1,10 @@
-import type { PaymentsData } from "../types/payment";
+import type { PaymentsData } from "../types/payment-types";
 import type {
   Account,
   AccountIdentification,
   ProductsData,
-} from "../types/products";
-import type { TransactionsData } from "../types/transaction";
+} from "../types/products-types";
+import type { TransactionsData } from "../types/transaction-types";
 
 export type AccountsData = {
   accounts: Account[];

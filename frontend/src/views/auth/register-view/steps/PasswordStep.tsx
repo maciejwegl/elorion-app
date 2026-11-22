@@ -19,13 +19,14 @@ type TouchedFields = {
 
 type PasswordStepProps = {
   onBack: () => void;
-  onCreateAccount: (password: string) => void;
+  onCreateAccount: (password: string) => Promise<void>;
 };
 
 export function PasswordStep({ onBack, onCreateAccount }: PasswordStepProps) {
   const [password, setPassword] = useState("");
   const [confirmedPassword, setConfirmedPassword] = useState("");
   const [errors, setErrors] = useState<PasswordErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [touched, setTouched] = useState<TouchedFields>({
     password: false,
     confirmedPassword: false,
@@ -73,7 +74,9 @@ export function PasswordStep({ onBack, onCreateAccount }: PasswordStepProps) {
     }));
   }
 
-  function handleCreateAccount(): void {
+  async function handleCreateAccount(): Promise<void> {
+    if (isSubmitting) return;
+
     const nextErrors: PasswordErrors = {
       password: validatePassword(password),
       confirmedPassword: validateConfirmedPassword(password, confirmedPassword),
@@ -86,11 +89,17 @@ export function PasswordStep({ onBack, onCreateAccount }: PasswordStepProps) {
 
     setErrors(nextErrors);
 
-    if (errors.password || errors.confirmedPassword) {
+    if (nextErrors.password || nextErrors.confirmedPassword) {
       return;
     }
 
-    onCreateAccount(password);
+    setIsSubmitting(true);
+
+    try {
+      await onCreateAccount(password);
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -129,6 +138,7 @@ export function PasswordStep({ onBack, onCreateAccount }: PasswordStepProps) {
           type="button"
           className="operation-btn operation-btn--back"
           onClick={onBack}
+          disabled={isSubmitting}
         >
           Go back
         </button>
@@ -137,8 +147,9 @@ export function PasswordStep({ onBack, onCreateAccount }: PasswordStepProps) {
           type="button"
           className="operation-btn operation-btn--next"
           onClick={handleCreateAccount}
+          disabled={isSubmitting}
         >
-          Create account
+          {isSubmitting ? "Creating account..." : "Create account"}
         </button>
       </div>
     </div>

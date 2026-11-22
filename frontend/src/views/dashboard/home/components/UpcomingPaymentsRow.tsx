@@ -1,7 +1,7 @@
 import { formatCurrency } from "../../../../utils/formatCurrency";
 import { getTransactionCategory } from "../../../../utils/transactionCategories";
 import type { CSSProperties } from "react";
-import type { Payment } from "../../../../types/payment";
+import type { Payment } from "../../../../types/payment-types";
 import { getLogo } from "../../../../utils/getLogo";
 import { merchantLogos } from "../../../../services/data";
 

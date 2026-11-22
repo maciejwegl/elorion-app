@@ -1,4 +1,4 @@
-import type { Account } from "../types/products";
+import type { Account } from "../types/products-types";
 
 export function getAvailableAccounts<AccountItem extends Account>(
   accounts: AccountItem[],
