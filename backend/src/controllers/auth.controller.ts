@@ -16,7 +16,7 @@ import {
   isNationalIdRegistered,
 } from "../repositories/auth.repository";
 import {
-  completeRegistration as completeRegistrationService,
+  createRegisteredUser,
   REGISTRATION_PASSWORD_MAX_LENGTH,
   REGISTRATION_PASSWORD_MIN_LENGTH,
   validateRegistrationDraft,
@@ -433,7 +433,7 @@ export async function resendRegistrationOtp(
   }
 }
 
-export async function completeRegistration(
+export async function handleCompleteRegistration(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -465,7 +465,7 @@ export async function completeRegistration(
       return;
     }
 
-    const result = await completeRegistrationService(challengeId, password);
+    const result = await createRegisteredUser(challengeId, password);
 
     res.status(201).json({
       status: "REGISTERED",

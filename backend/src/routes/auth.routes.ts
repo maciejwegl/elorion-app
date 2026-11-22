@@ -6,7 +6,7 @@ import {
   register,
   verifyRegistrationOtp,
   verifyLoginOtp,
-  completeRegistration,
+  handleCompleteRegistration,
 } from "../controllers/auth.controller";
 
 const authRouter = Router();
@@ -20,6 +20,6 @@ authRouter.post("/login/resend-otp", resendLoginOtp);
 authRouter.post("/register", register);
 authRouter.post("/register/verify-otp", verifyRegistrationOtp);
 authRouter.post("/register/resend-otp", resendRegistrationOtp);
-authRouter.post("/register/complete", completeRegistration);
+authRouter.post("/register/complete", handleCompleteRegistration);
 
 export default authRouter;

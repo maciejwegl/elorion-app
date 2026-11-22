@@ -474,7 +474,7 @@ async function generateCustomerNumber(client: PoolClient): Promise<string> {
   throw new Error("Could not generate a unique customer number.");
 }
 
-export async function completeRegistration(
+export async function createRegisteredUser(
   challengeId: string,
   password: string,
 ): Promise<{ customerNumber: string }> {
