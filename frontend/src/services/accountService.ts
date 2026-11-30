@@ -4,7 +4,6 @@ import type {
   AccountIdentification,
   ProductsData,
 } from "../types/products-types";
-import type { TransactionsData } from "../types/transaction-types";
 
 export type AccountsData = {
   accounts: Account[];
@@ -114,27 +113,18 @@ export async function fetchAccounts(
   };
 }
 
-export async function fetchTransactions(): Promise<TransactionsData> {
-  const response = await fetch(ACCOUNTS_API_URL);
+export async function ftechAccounts(): Promise<Account[]> {
+  const response = await fetch("/api/accounts", {
+    credentials: "include",
+  });
 
   if (!response.ok) {
-    throw new Error(`Could not load transactions (HTTP ${response.status}).`);
+    throw new Error(`Could not load accounts (HTTP ${response.status}).`);
   }
 
-  const users = await response.json();
-  const settings = users[0].settings;
+  const accounts: Account[] = await response.json();
 
-  if (!Array.isArray(users) || users.length === 0) {
-    throw new Error("The accounts API returned no users.");
-  }
-
-  return {
-    transactions: users[0].transactions,
-    locale: settings.locale,
-    currency: settings.currency,
-    timezone: settings.timezone,
-    fetchedAt: new Date().toISOString(),
-  };
+  return accounts;
 }
 
 export async function fetchProducts(): Promise<ProductsData> {

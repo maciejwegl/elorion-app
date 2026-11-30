@@ -1,36 +1,37 @@
 import { Link } from "react-router-dom";
 import "./recent-card.css";
 import { formatTransactionDate } from "../../../../utils/dateUtils";
-import type {
-  TransactionsData,
-  Transaction,
-} from "../../../../types/transaction-types";
-import { useEffect, useState } from "react";
-import { fetchTransactions } from "../../../../services/accountService";
 import { RecentTransactionRow } from "../components/RecentTransactionRow";
 import { groupByDate } from "../../../../utils/groupByDate";
 import { OperationsGroup } from "../components/OperationsGroup";
+import { useRecentTransactions } from "../../../../hooks/useTransactions";
+import { useUserMe } from "../../../../hooks/useUserMe";
 
 export function RecentCard() {
-  const [data, setData] = useState<TransactionsData | null>(null);
+  const {
+    data: transactions,
+    isLoading: isTransactionsLoading,
+    isError: isTransactionsError,
+  } = useRecentTransactions();
 
-  useEffect(() => {
-    fetchTransactions()
-      .then((data) => setData(data))
-      .catch((error: unknown) => {
-        console.error("Failed to load transactions data", error);
-      });
-  }, []);
+  const {
+    data: userMe,
+    isLoading: isUserMeLoading,
+    isError: isUserMeError,
+  } = useUserMe();
 
-  const recentTransactions: Transaction[] = data
-    ? data.transactions
+  const isLoading = isTransactionsLoading || isUserMeLoading;
+  const isError = isTransactionsError || isUserMeError;
+
+  const recentTransactions = transactions
+    ? transactions
         .slice()
         .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
         .slice(0, 5)
     : [];
 
-  const groups = data
-    ? groupByDate(recentTransactions, (trx) => trx.date, data.timezone)
+  const groups = userMe
+    ? groupByDate(recentTransactions, (trx) => trx.date, userMe.timezone)
     : {};
 
   return (
@@ -45,29 +46,33 @@ export function RecentCard() {
           view all
         </Link>
       </div>
-      {data ? (
+      {isLoading ? (
+        <div className="operations-list" id="recent-list">
+          Loading transactions…
+        </div>
+      ) : isError ? (
+        <div className="operations-list" id="recent-list">
+          Could not load transactions.
+        </div>
+      ) : transactions && userMe ? (
         <div className="operations-list" id="recent-list">
           {Object.entries(groups).map(([date, groupTransactions]) => (
             <OperationsGroup
               key={date}
-              date={formatTransactionDate(date, data.locale, data.timezone)}
+              date={formatTransactionDate(date, userMe.locale, userMe.timezone)}
             >
               {groupTransactions.map((transaction) => (
                 <RecentTransactionRow
                   key={transaction.id}
                   transaction={transaction}
-                  locale={data.locale}
-                  currency={data.currency}
+                  locale={userMe.locale}
+                  currency={userMe.currency}
                 />
               ))}
             </OperationsGroup>
           ))}
         </div>
-      ) : (
-        <div className="operations-list" id="recent-list">
-          Loading transactions…
-        </div>
-      )}
+      ) : null}
     </div>
   );
 }

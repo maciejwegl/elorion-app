@@ -16,7 +16,7 @@ type TransactionsListProps = {
   locale: string;
   currency: string;
   timezone: string;
-  fetchedAt: string;
+  dataUpdatedAt: number;
 };
 
 export function TransactionsList({
@@ -24,7 +24,7 @@ export function TransactionsList({
   locale,
   currency,
   timezone,
-  fetchedAt,
+  dataUpdatedAt,
 }: TransactionsListProps) {
   const [openTransactionId, setOpenTransactionId] = useState<string | null>(
     null,
@@ -37,6 +37,8 @@ export function TransactionsList({
 
   const groups = groupByDate(transactions, (trx) => trx.date, timezone);
 
+  const updatedAt = new Date(dataUpdatedAt).toISOString();
+
   return (
     <div className="card card-glass transactions">
       <div className="card-header transactions-card-header">
@@ -45,7 +47,7 @@ export function TransactionsList({
           <div className="date-wrapper">
             <span className="current-date-label">As of:</span>
             <span className="current-date">
-              {formatDateTimeLong(fetchedAt, locale, timezone)}
+              {formatDateTimeLong(updatedAt, locale, timezone)}
             </span>
           </div>
         </div>

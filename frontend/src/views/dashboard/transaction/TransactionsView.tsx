@@ -3,18 +3,46 @@ import "../../../components/shared/dropdown/dropdown.css";
 import { TransactionsSummary } from "./components/TransactionsSummary";
 import { TransactionFilters } from "./components/TransactionFilters";
 import { TransactionsList } from "./components/TransactionsList";
-import type { TransactionsData } from "../../../types/transaction-types";
-import { useEffect, useState } from "react";
-import { fetchTransactions } from "../../../services/accountService";
+import { useTransactions } from "../../../hooks/useTransactions";
+import { useUserMe } from "../../../hooks/useUserMe";
 
 export function TransactionsView() {
-  const [data, setData] = useState<TransactionsData | null>(null);
+  const {
+    data: transactionsData,
+    dataUpdatedAt,
+    isLoading: isTransactionsLoading,
+    isError: isTransactionsError,
+  } = useTransactions({
+    type: "all",
+    dateRange: "all",
+    sort: "latest",
+    limit: 20,
+  });
 
-  useEffect(() => {
-    fetchTransactions().then((data) => setData(data));
-  }, []);
+  const {
+    data: userMe,
+    isLoading: isUserMeLoading,
+    isError: isUserMeError,
+  } = useUserMe();
 
-  if (!data) return null;
+  const isLoading = isTransactionsLoading || isUserMeLoading;
+  const isError = isTransactionsError || isUserMeError;
+
+  if (isLoading) {
+    return (
+      <section className="view transactions-view" id="transactions-view">
+        <div className="container">Loading transactions…</div>
+      </section>
+    );
+  }
+
+  if (isError || !transactionsData || !userMe) {
+    return (
+      <section className="view transactions-view" id="transactions-view">
+        <div className="container">Could not load transactions.</div>
+      </section>
+    );
+  }
 
   return (
     <section className="view transactions-view" id="transactions-view">
@@ -27,11 +55,13 @@ export function TransactionsView() {
 
         {/* TRANSACTIONS LIST  */}
         <TransactionsList
-          transactions={data.transactions}
-          locale={data.locale}
-          currency={data.currency}
-          timezone={data.timezone}
-          fetchedAt={data.fetchedAt}
+          transactions={transactionsData.pages.flatMap(
+            (page) => page.transactions,
+          )}
+          locale={userMe.locale}
+          currency={userMe.currency}
+          timezone={userMe.timezone}
+          dataUpdatedAt={dataUpdatedAt}
         />
       </div>
     </section>

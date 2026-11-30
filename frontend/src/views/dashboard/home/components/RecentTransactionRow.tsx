@@ -14,7 +14,7 @@ export function RecentTransactionRow({
   locale,
   currency,
 }: RecentTransactionRowProps) {
-  const category = getTransactionCategory(transaction.category.id);
+  const category = getTransactionCategory(transaction.category?.id ?? "other");
 
   return (
     <div className="operation-row">

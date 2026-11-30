@@ -22,7 +22,7 @@ export function TransactionDetails({
   currency,
   timezone,
 }: TransactionDetailsProps) {
-  const category = getTransactionCategory(transaction.category.id);
+  const category = getTransactionCategory(transaction.category?.id ?? "other");
 
   return (
     <div className={`transaction-details ${isOpenDetails ? "is-open" : ""}`}>
