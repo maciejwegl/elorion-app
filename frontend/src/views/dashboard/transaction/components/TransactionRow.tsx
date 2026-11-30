@@ -28,6 +28,7 @@ export function TransactionRow({
     toggleDetails(transaction.id);
   }
 
+
   return (
     <div
       className={`transaction-row ${isOpenDetails ? "detailed" : ""}`}

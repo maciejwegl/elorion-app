@@ -3,7 +3,7 @@
 -- Dane logowania testowego:
 --   numer klienta: 48271936
 --   hasło:         Elorion!Test#2026   (Argon2id)
---   telefon OTP:   +48 607 234 455     (MockSmsProvider loguje kod w konsoli backendu)
+--   telefon OTP:   +48 607 234 455     (SMS przez Sendly; wymaga SENDLY_API_TOKEN i OTP_HMAC_SECRET)
 
 
 
@@ -30,8 +30,9 @@ INSERT INTO user_consents (user_id, consent_type, accepted, version, accepted_at
   ('11111111-1111-1111-1111-111111111111', 'PRIVACY',   true,  'v1', '2018-03-20T10:00:00Z'),
   ('11111111-1111-1111-1111-111111111111', 'MARKETING', false, 'v1', '2018-03-20T10:00:00Z');
 
-INSERT INTO user_contact (user_id, email, phone) VALUES
-  ('11111111-1111-1111-1111-111111111111', 'marek.kleidman@gmail.com', '+48 607 234 455');
+INSERT INTO user_contact (user_id, email, phone, phone_verified_at) VALUES
+  ('11111111-1111-1111-1111-111111111111', 'marek.kleidman@gmail.com', '+48 607 234 455',
+   '2026-10-23T19:49:40.262Z');
 
 -- street zostaje taki jak w mocku (z numerem domu); building_number jest wymagany przez schemat.
 INSERT INTO user_addresses (user_id, street, building_number, postal_code, city, region, country) VALUES
@@ -45,16 +46,16 @@ INSERT INTO user_settings (user_id, locale, currency, timezone) VALUES
 INSERT INTO accounts (id, user_id, external_id, name, product_type, identification_type,
                       identification_value, currency, balance, interest_rate, status, is_primary) VALUES
   ('aaaaaaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'primary-account',
-   'Primary PLN Account', 'personal-current', 'iban', 'PL7410287057184030391474231002',
+   'Primary PLN Account', 'personal-current', 'iban', 'PL84102010130000000000000101',
    'PLN', 29700.49, 1.2, 'ACTIVE', true),
   ('aaaaaaaa-0000-0000-0000-000000000002', '11111111-1111-1111-1111-111111111111', 'eur-account',
-   'EUR Savings Account', 'savings', 'iban', 'PL81109011223456789012345678',
+   'EUR Savings Account', 'savings', 'iban', 'PL57102010130000000000000102',
    'EUR', 6641.45, 0.8, 'ACTIVE', false),
   ('aaaaaaaa-0000-0000-0000-000000000003', '11111111-1111-1111-1111-111111111111', 'credit-card-account',
-   'Elorion Credit Card Account', 'credit-card-account', 'iban', 'PL1110287057184030391474990101',
+   'Elorion Credit Card Account', 'credit-card-account', 'iban', 'PL30102010130000000000000103',
    'PLN', 2240.50, 18.5, 'ACTIVE', false),
   ('aaaaaaaa-0000-0000-0000-000000000004', '11111111-1111-1111-1111-111111111111', 'usd-account',
-   'USD Currency Account', 'foreign-currency', 'iban', 'PL4810287057184030391474551003',
+   'USD Currency Account', 'foreign-currency', 'iban', 'PL03102010130000000000000104',
    'USD', 1120.50, 0, 'ACTIVE', false);
 
 INSERT INTO cards (id, external_id, user_id, linked_account_id, name, product_type, design_id, network,
@@ -152,7 +153,33 @@ INSERT INTO categories (id, name) VALUES
   ('salary', 'Salary'),
   ('loan', 'Loan'),
   ('subscription', 'Subscriptions'),
-  ('housing', 'Housing');
+  ('housing', 'Housing'),
+  ('fuel', 'Fuel'),
+  ('groceries', 'Groceries'),
+  ('utilities', 'Utilities'),
+  ('transport', 'Transport'),
+  ('shopping', 'Shopping'),
+  ('dining', 'Dining'),
+  ('entertainment', 'Entertainment'),
+  ('health', 'Health'),
+  ('travel', 'Travel'),
+  ('education', 'Education'),
+  ('insurance', 'Insurance'),
+  ('gifts', 'Gifts'),
+  ('charity', 'Charity'),
+  ('bills', 'Bills'),
+  ('fees', 'Bank fees'),
+  ('taxes', 'Taxes'),
+  ('freelance', 'Freelance'),
+  ('refund', 'Refund'),
+  ('interest', 'Interest'),
+  ('investment', 'Investment'),
+  ('savings', 'Savings'),
+  ('transfer', 'Transfer'),
+  ('cash', 'Cash'),
+  ('atm', 'Cash withdrawal'),
+  ('government', 'Government'),
+  ('other', 'Other');
 
 -- account_id to external_id konta (schemat: FOREIGN KEY (user_id, account_id) -> accounts(user_id, external_id)).
 INSERT INTO recurring_payments (
@@ -162,13 +189,13 @@ INSERT INTO recurring_payments (
   amount, currency, frequency, start_date, next_payment_date, end_date, last_execution
 ) VALUES
   ('eeeeeeee-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'active',
-   'Netflix subscription', 'recurring-payment', 'Marek Kleidman', 'PL7410287057184030391474231002',
-   'Netflix', 'PL9420302030000011223344556677', 'primary-account',
+   'Netflix subscription', 'recurring-payment', 'Marek Kleidman', 'PL84102010130000000000000101',
+   'Netflix', 'PL88102010130000000000000029', 'primary-account',
    'debit-card', 'EuroBiznes Debit Card', 'card', 'subscription', 'Subscriptions',
    55, 'PLN', 'monthly', '2026-09-15', '2026-09-15', NULL, NULL),
   ('eeeeeeee-0000-0000-0000-000000000002', '11111111-1111-1111-1111-111111111111', 'active',
-   'Monthly rent transfer', 'recurring-payment', 'Marek Kleidman', 'PL7410287057184030391474231002',
-   'Katarzyna Kowalska', 'PL81109011223456789012345678', 'primary-account',
+   'Monthly rent transfer', 'recurring-payment', 'Marek Kleidman', 'PL84102010130000000000000101',
+   'Katarzyna Kowalska', 'PL61102010130000000000000030', 'primary-account',
    'primary-account', 'Primary PLN Account', 'account', 'housing', 'Housing',
    2800, 'PLN', 'monthly', '2026-09-20', '2026-09-20', NULL, NULL);
 
@@ -179,14 +206,68 @@ INSERT INTO transactions (
   product_id, product_name, product_type, category_id, category_name, amount, currency, date
 ) VALUES
   ('C992624614122365', '11111111-1111-1111-1111-111111111111', 'aaaaaaaa-0000-0000-0000-000000000001', NULL,
-   'ACME Sp. z o.o.', 'PL3012409002350000453053451934',
-   'Marek Kleidman', 'PL7410287057184030391474231002', 'September salary', 'incoming-transfer',
+   'ACME Sp. z o.o.', 'PL18102010130000000000000028',
+   'Marek Kleidman', 'PL84102010130000000000000101', 'September salary', 'incoming-transfer',
    'Primary PLN Account', 'primary-account', 'Primary PLN Account', 'account',
    'salary', 'Salary', 8450, 'PLN', '2026-09-01T07:30:00Z'),
   ('1792784980262184', '11111111-1111-1111-1111-111111111111', 'aaaaaaaa-0000-0000-0000-000000000003', NULL,
-   'Elorion', NULL,
-   'Elorion Credit Card Account', 'PL1110287057184030391474990101', 'Loan disbursement', 'loan-disbursement',
+   'Elorion', 'PL68102010130000000000000001',
+   'Elorion Credit Card Account', 'PL30102010130000000000000103', 'Loan disbursement', 'loan-disbursement',
    'Elorion Credit Card Account', 'a204118d-76e6-4a5e-98b2-731008cefa5e', 'Elorion Balance', 'cash-loan',
    'loan', 'Loan', 5000, 'PLN', '2026-10-23T19:49:34.220Z');
+
+-- Numery kontrahentów są fikcyjne. Dane rachunku i karty pochodzą z powyższych rekordów.
+INSERT INTO transactions (
+  external_id, user_id, account_id, card_id, sender_name, sender_account_number,
+  recipient_name, recipient_account_number, title, type, account_name,
+  product_id, product_name, product_type, category_id, category_name, amount, currency, date
+)
+SELECT
+  t.external_id, a.user_id, a.id, t.card_id::uuid,
+  CASE WHEN t.amount > 0 THEN t.counterparty ELSE 'Marek Kleidman' END,
+  CASE WHEN t.amount > 0 THEN t.counterparty_account ELSE a.identification_value END,
+  CASE WHEN t.amount > 0 THEN 'Marek Kleidman' ELSE t.counterparty END,
+  CASE WHEN t.amount > 0 THEN a.identification_value ELSE t.counterparty_account END,
+  t.title, t.type, a.name,
+  CASE WHEN t.card_id IS NOT NULL THEN c.id::text ELSE a.id::text END,
+  CASE WHEN t.card_id IS NOT NULL THEN c.name ELSE a.name END,
+  CASE WHEN t.card_id IS NOT NULL THEN 'card' ELSE 'account' END,
+  t.category_id, cat.name, t.amount, a.currency, t.date::timestamptz
+FROM (VALUES
+  ('seed-001', 'primary-account', 'cccccccc-0000-0000-0000-000000000001', 'Orlen', 'PL41102010130000000000000002', 'Fuel purchase', 'card-payment', 'fuel', -220.50, '2026-11-01T10:15:00Z'),
+  ('seed-002', 'primary-account', 'cccccccc-0000-0000-0000-000000000001', 'Fresh Market', 'PL14102010130000000000000003', 'Weekly groceries', 'card-payment', 'groceries', -185.30, '2026-11-02T18:20:00Z'),
+  ('seed-003', 'primary-account', 'cccccccc-0000-0000-0000-000000000001', 'Spotify', 'PL84102010130000000000000004', 'Music subscription', 'card-payment', 'subscription', -29.99, '2026-11-03T08:00:00Z'),
+  ('seed-004', 'primary-account', NULL, 'ACME Sp. z o.o.', 'PL18102010130000000000000028', 'November salary', 'incoming-transfer', 'salary', 8450.00, '2026-11-04T07:30:00Z'),
+  ('seed-005', 'primary-account', NULL, 'City Apartments', 'PL57102010130000000000000005', 'Apartment rent', 'outgoing-transfer', 'housing', -2800.00, '2026-11-05T09:00:00Z'),
+  ('seed-006', 'primary-account', NULL, 'City Energy', 'PL30102010130000000000000006', 'Electricity bill', 'outgoing-transfer', 'utilities', -245.80, '2026-11-06T12:10:00Z'),
+  ('seed-007', 'primary-account', 'cccccccc-0000-0000-0000-000000000001', 'City Transport', 'PL03102010130000000000000007', 'Monthly travel pass', 'card-payment', 'transport', -110.00, '2026-11-07T08:45:00Z'),
+  ('seed-008', 'credit-card-account', 'cccccccc-0000-0000-0000-000000000002', 'Home Store', 'PL73102010130000000000000008', 'Home accessories', 'card-payment', 'shopping', -315.90, '2026-11-08T15:40:00Z'),
+  ('seed-009', 'primary-account', 'cccccccc-0000-0000-0000-000000000001', 'Bistro Central', 'PL46102010130000000000000009', 'Dinner', 'card-payment', 'dining', -96.50, '2026-11-09T19:25:00Z'),
+  ('seed-010', 'credit-card-account', 'cccccccc-0000-0000-0000-000000000002', 'Cinema City', 'PL19102010130000000000000010', 'Cinema tickets', 'card-payment', 'entertainment', -64.00, '2026-11-10T20:00:00Z'),
+  ('seed-011', 'primary-account', 'cccccccc-0000-0000-0000-000000000001', 'City Pharmacy', 'PL89102010130000000000000011', 'Pharmacy purchase', 'card-payment', 'health', -57.25, '2026-11-11T13:05:00Z'),
+  ('seed-012', 'eur-account', NULL, 'Euro Hotel', 'PL62102010130000000000000012', 'Hotel reservation', 'outgoing-transfer', 'travel', -180.00, '2026-11-12T11:30:00Z'),
+  ('seed-013', 'primary-account', NULL, 'Learning Centre', 'PL35102010130000000000000013', 'Language course', 'outgoing-transfer', 'education', -320.00, '2026-11-13T16:00:00Z'),
+  ('seed-014', 'primary-account', NULL, 'PZU', 'PL08102010130000000000000014', 'Insurance premium', 'outgoing-transfer', 'insurance', -165.00, '2026-11-14T09:15:00Z'),
+  ('seed-015', 'credit-card-account', 'cccccccc-0000-0000-0000-000000000002', 'Bookshop', 'PL78102010130000000000000015', 'Birthday gift', 'card-payment', 'gifts', -89.90, '2026-11-15T14:35:00Z'),
+  ('seed-016', 'primary-account', NULL, 'Helping Hands Foundation', 'PL51102010130000000000000016', 'Charity donation', 'outgoing-transfer', 'charity', -100.00, '2026-11-16T10:20:00Z'),
+  ('seed-017', 'primary-account', NULL, 'Orange', 'PL24102010130000000000000017', 'Mobile phone bill', 'outgoing-transfer', 'bills', -75.00, '2026-11-17T08:30:00Z'),
+  ('seed-018', 'primary-account', NULL, 'Elorion', 'PL68102010130000000000000001', 'Account maintenance fee', 'bank-fee', 'fees', -12.00, '2026-11-18T00:05:00Z'),
+  ('seed-019', 'primary-account', NULL, 'Tax Office', 'PL94102010130000000000000018', 'Income tax payment', 'outgoing-transfer', 'taxes', -450.00, '2026-11-19T13:20:00Z'),
+  ('seed-020', 'usd-account', NULL, 'Northstar Studio', 'PL67102010130000000000000019', 'Freelance project', 'incoming-transfer', 'freelance', 600.00, '2026-11-20T14:00:00Z'),
+  ('seed-021', 'credit-card-account', 'cccccccc-0000-0000-0000-000000000002', 'Online Store', 'PL40102010130000000000000020', 'Purchase refund', 'card-refund', 'refund', 120.00, '2026-11-21T10:45:00Z'),
+  ('seed-022', 'eur-account', NULL, 'Elorion', 'PL68102010130000000000000001', 'Savings interest', 'interest', 'interest', 4.25, '2026-11-22T00:05:00Z'),
+  ('seed-023', 'usd-account', NULL, 'Investment Platform', 'PL13102010130000000000000021', 'Investment contribution', 'outgoing-transfer', 'investment', -150.00, '2026-11-23T09:50:00Z'),
+  ('seed-024', 'eur-account', NULL, 'Savings Provider', 'PL83102010130000000000000022', 'Savings deposit', 'outgoing-transfer', 'savings', -200.00, '2026-11-24T11:10:00Z'),
+  ('seed-025', 'primary-account', NULL, 'Anna Nowak', 'PL56102010130000000000000023', 'Shared expenses', 'outgoing-transfer', 'transfer', -150.00, '2026-11-25T18:40:00Z'),
+  ('seed-026', 'primary-account', NULL, 'Elorion Cash Desk', 'PL29102010130000000000000024', 'Cash deposit', 'cash-deposit', 'cash', 500.00, '2026-11-26T12:15:00Z'),
+  ('seed-027', 'primary-account', 'cccccccc-0000-0000-0000-000000000001', 'Elorion ATM', 'PL02102010130000000000000025', 'ATM withdrawal', 'cash-withdrawal', 'atm', -200.00, '2026-11-27T17:05:00Z'),
+  ('seed-028', 'primary-account', NULL, 'Elorion', 'PL68102010130000000000000001', 'Loan installment', 'outgoing-transfer', 'loan', -542.18, '2026-11-28T08:00:00Z'),
+  ('seed-029', 'primary-account', NULL, 'City Office', 'PL72102010130000000000000026', 'Administrative fee', 'outgoing-transfer', 'government', -35.00, '2026-11-29T10:30:00Z'),
+  ('seed-030', 'primary-account', 'cccccccc-0000-0000-0000-000000000001', 'Local Services', 'PL45102010130000000000000027', 'Service payment', 'card-payment', 'other', -45.00, '2026-11-30T09:20:00Z')
+) AS t(external_id, account_external_id, card_id, counterparty, counterparty_account, title, type, category_id, amount, date)
+LEFT JOIN accounts a
+  ON a.user_id = '11111111-1111-1111-1111-111111111111' AND a.external_id = t.account_external_id
+LEFT JOIN cards c ON c.id = t.card_id::uuid AND c.user_id = a.user_id
+LEFT JOIN categories cat ON cat.id = t.category_id;
 
 COMMIT;

@@ -21,7 +21,13 @@ export async function fetchTransactions(
     ? `/api/transactions?${queryString}`
     : "/api/transactions";
 
-  return apiRequest<TransactionsResult>(url);
+  // return apiRequest<TransactionsResult>(url);
+
+  const result = await apiRequest<TransactionsResult>(url);
+
+  console.log("Transactions API response:", result);
+
+  return result;
 }
 
 export async function fetchRecentTransactions(): Promise<Transaction[]> {

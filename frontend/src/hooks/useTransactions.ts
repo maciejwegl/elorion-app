@@ -19,11 +19,18 @@ export function useRecentTransactions() {
 export function useTransactions(params: TransactionQuery) {
   return useInfiniteQuery({
     queryKey: transactionsKeys.list(params),
-    queryFn: ({ pageParam }) =>
-      fetchTransactions({
+    queryFn: ({ pageParam }) => {
+      const query = {
         ...params,
         cursor: pageParam,
-      }),
+      };
+      console.log("Transactions query params:", query);
+      return fetchTransactions(query);
+    },
+    // fetchTransactions({
+    //   ...params,
+    //   cursor: pageParam,
+    // }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) =>
       lastPage.hasMore ? (lastPage.nextCursor ?? undefined) : undefined,
