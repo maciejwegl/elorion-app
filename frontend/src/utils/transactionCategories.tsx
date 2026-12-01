@@ -1,10 +1,5 @@
 import { transactionCategories } from "../services/data";
-
-export type TransactionCategory = {
-  name: string;
-  color: string;
-  svg: string;
-};
+import type { TransactionCategory } from "../types/transaction-types";
 
 const categories: Record<string, TransactionCategory> = transactionCategories;
 

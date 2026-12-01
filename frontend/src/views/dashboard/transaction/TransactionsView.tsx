@@ -3,18 +3,65 @@ import "../../../components/shared/dropdown/dropdown.css";
 import { TransactionsSummary } from "./components/TransactionsSummary";
 import { TransactionFilters } from "./components/TransactionFilters";
 import { TransactionsList } from "./components/TransactionsList";
-import type { TransactionsData } from "../../../types/transaction-types";
+import { useTransactions } from "../../../hooks/useTransactions";
+import { useUserMe } from "../../../hooks/useUserMe";
 import { useEffect, useState } from "react";
-import { fetchTransactions } from "../../../services/accountService";
+import type { TransactionQuery } from "../../../types/transaction-types";
 
 export function TransactionsView() {
-  const [data, setData] = useState<TransactionsData | null>(null);
+  const [params, setParams] = useState<TransactionQuery>({
+    type: "all",
+    dateRange: "all",
+    sort: "latest",
+    limit: 20,
+  });
+
+  const [searchInput, setSearchInput] = useState(params.search ?? "");
 
   useEffect(() => {
-    fetchTransactions().then((data) => setData(data));
-  }, []);
+    const timeoutId = setTimeout(() => {
+      setParams((prevParams) => {
+        const search = searchInput.trim() || undefined;
 
-  if (!data) return null;
+        if ((prevParams.search ?? "") === search) {
+          return prevParams;
+        }
+
+        return {
+          ...prevParams,
+          search,
+          cursor: undefined,
+        };
+      });
+    }, 300);
+
+    return () => clearTimeout(timeoutId);
+  }, [searchInput]);
+
+  function handleParamsChange(updates: Partial<TransactionQuery>) {
+    setParams((prevParams) => ({
+      ...prevParams,
+      ...updates,
+      cursor: undefined,
+    }));
+  }
+
+  const {
+    data: transactionsData,
+    dataUpdatedAt,
+    isLoading: isTransactionsLoading,
+    isError: isTransactionsError,
+    isFetching: isTransactionsFetching,
+  } = useTransactions(params);
+
+  const {
+    data: userMe,
+    isLoading: isUserMeLoading,
+    isError: isUserMeError,
+  } = useUserMe();
+
+  const transactions =
+    transactionsData?.pages.flatMap((page) => page.transactions) ?? [];
 
   return (
     <section className="view transactions-view" id="transactions-view">
@@ -23,15 +70,25 @@ export function TransactionsView() {
         <TransactionsSummary />
 
         {/* FILTER PANEL */}
-        <TransactionFilters />
+        <TransactionFilters
+          params={params}
+          onParamsChange={handleParamsChange}
+        />
 
         {/* TRANSACTIONS LIST  */}
         <TransactionsList
-          transactions={data.transactions}
-          locale={data.locale}
-          currency={data.currency}
-          timezone={data.timezone}
-          fetchedAt={data.fetchedAt}
+          transactions={transactions}
+          locale={userMe?.locale ?? "pl-PL"}
+          currency={userMe?.currency ?? "PLN"}
+          timezone={userMe?.timezone ?? "Europe/Warsaw"}
+          dataUpdatedAt={dataUpdatedAt}
+          isLoading={isTransactionsLoading || isUserMeLoading}
+          isError={isTransactionsError || isUserMeError}
+          isFetching={isTransactionsFetching}
+          sort={params.sort}
+          onSortChange={(sort) => handleParamsChange({ sort })}
+          search={searchInput}
+          onSearchChange={setSearchInput}
         />
       </div>
     </section>

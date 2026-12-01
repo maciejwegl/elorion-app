@@ -673,6 +673,14 @@ export async function createRegisteredUser(
       ],
     );
 
+    await client.query(
+      `
+            INSERT INTO user_settings (user_id)
+            VALUES ($1)
+            `,
+      [userId],
+    );
+
     const updateResult = await client.query(
       `
             UPDATE registration_requests

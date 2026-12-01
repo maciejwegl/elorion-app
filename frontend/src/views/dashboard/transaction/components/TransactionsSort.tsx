@@ -1,9 +1,8 @@
 import { SimpleDropdown } from "../../../../components/shared/dropdown/simple-dropdown/SimpleDropdown";
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCaretDown } from "@fortawesome/free-solid-svg-icons";
-
-type SortType = "latest" | "oldest" | "lowest" | "highest";
+import type { TransactionSort } from "../../../../types/transaction-types";
 
 type SortOption<OptionValue extends string> = {
   value: OptionValue;
@@ -11,7 +10,12 @@ type SortOption<OptionValue extends string> = {
   icon?: ReactNode;
 };
 
-const SORT_OPTIONS: SortOption<SortType>[] = [
+interface TransactionsSortProps {
+  sort: TransactionSort;
+  onSortChange: (sort: TransactionSort) => void;
+}
+
+const SORT_OPTIONS: SortOption<TransactionSort>[] = [
   {
     value: "latest",
     label: "Latest",
@@ -106,8 +110,10 @@ const SORT_OPTIONS: SortOption<SortType>[] = [
   },
 ];
 
-export function TransactionsSort() {
-  const [sort, setSort] = useState<SortType>("latest");
+export function TransactionsSort({
+  sort,
+  onSortChange,
+}: TransactionsSortProps) {
   const currentLabel = SORT_OPTIONS.find(
     (option) => option.value === sort,
   )?.label;
@@ -117,7 +123,7 @@ export function TransactionsSort() {
       <SimpleDropdown
         className="sort-dropdown"
         options={SORT_OPTIONS}
-        onSelect={setSort}
+        onSelect={onSortChange}
         trigger={(isOpen) => (
           <>
             <span className="dropdown-label">{currentLabel}</span>

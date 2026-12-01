@@ -201,6 +201,7 @@ describe("createRegisteredUser", async () => {
       .mockResolvedValueOnce({ rows: [] }) // INSERT user_contact
       .mockResolvedValueOnce({ rows: [] }) // INSERT user_addresses
       .mockResolvedValueOnce({ rows: [] }) // INSERT user_consents
+      .mockResolvedValueOnce({ rows: [] }) // INSERT user_settings
       .mockResolvedValueOnce({ rowCount: 1, rows: [] }) // UPDATE regitration_request
       .mockResolvedValueOnce({ rows: [] }); // COMMIT
 
@@ -211,7 +212,34 @@ describe("createRegisteredUser", async () => {
 
     expect(result).toEqual({ customerNumber: "48271936" });
     expect(hashPassword).toHaveBeenCalledWith("StrongPassword123!");
-    expect(client.query).toHaveBeenCalledTimes(11);
+    expect(client.query).toHaveBeenCalledWith(
+      expect.stringMatching(/INSERT INTO user_settings\s*\(user_id\)/),
+      ["user-123"],
+    );
+    expect(client.query).toHaveBeenCalledTimes(12);
+    expect(client.release).toHaveBeenCalledTimes(1);
+  });
+
+  it("rolls back registration when creating user settings fails", async () => {
+    client.query
+      .mockResolvedValueOnce({ rows: [] }) // BEGIN
+      .mockResolvedValueOnce({ rows: [registrationRow] })
+      .mockResolvedValueOnce({ rowCount: 0, rows: [] })
+      .mockResolvedValueOnce({ rows: [{ id: "user-123" }] })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockRejectedValueOnce(new Error("Could not create user settings."))
+      .mockResolvedValueOnce({ rows: [] }); // ROLLBACK
+
+    await expect(
+      createRegisteredUser("challenge-123", "StrongPassword123!"),
+    ).rejects.toThrow("Could not create user settings.");
+
+    expect(client.query).toHaveBeenCalledWith("ROLLBACK");
+    expect(client.query).not.toHaveBeenCalledWith("COMMIT");
     expect(client.release).toHaveBeenCalledTimes(1);
   });
 

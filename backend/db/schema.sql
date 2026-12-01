@@ -72,7 +72,7 @@ CREATE INDEX sessions_expires_at_idx
 
 CREATE TABLE user_profiles (
   user_id                     UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-  customer_id                 VARCHAR(30) NOT NULL UNIQUE,
+  customer_id                 VARCHAR(36) NOT NULL UNIQUE,
   update_status               VARCHAR(20) NOT NULL DEFAULT 'PENDING',
   created_at                  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   last_updated_at             TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -403,9 +403,9 @@ CREATE TABLE transactions (
   card_id                        UUID,
   loan_id                        UUID,
   sender_name                    VARCHAR(150) NOT NULL,
-  sender_account_number          VARCHAR(34),
+  sender_account_number          VARCHAR(34) NOT NULL,
   recipient_name                 VARCHAR(150) NOT NULL,
-  recipient_account_number       VARCHAR(34),
+  recipient_account_number       VARCHAR(34) NOT NULL,
   title                          VARCHAR(150) NOT NULL,
   type                           VARCHAR(30) NOT NULL,
   account_name                   VARCHAR(100) NOT NULL,
@@ -507,3 +507,11 @@ CREATE TABLE otp_challenges (
   CHECK (purpose NOT IN ('EXTERNAL_TRANSFER','LOAN') OR pending_operation_id IS NOT NULL)
 );
 CREATE INDEX otp_challenges_user_idx ON otp_challenges (user_id, purpose, created_at DESC);
+
+-- Rola elorion_app musi istnieć przed uruchomieniem schematu.
+GRANT USAGE ON SCHEMA public TO elorion_app;
+
+GRANT SELECT ON accounts, transactions TO elorion_app;
+GRANT SELECT, INSERT ON user_personal, user_contact, user_settings, sessions TO elorion_app;
+GRANT INSERT ON user_profiles, user_addresses, user_consents TO elorion_app;
+GRANT SELECT, INSERT, UPDATE ON users, registration_requests, otp_challenges, trusted_devices TO elorion_app;

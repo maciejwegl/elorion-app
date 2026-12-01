@@ -21,12 +21,13 @@ export function TransactionRow({
   currency,
   timezone,
 }: TransactionRowProps) {
-  const category = getTransactionCategory(transaction.category.id);
+  const category = getTransactionCategory(transaction.category?.id ?? "other");
 
   function handleRowClick() {
     if (window.innerWidth >= 450) return;
     toggleDetails(transaction.id);
   }
+
 
   return (
     <div
@@ -45,7 +46,7 @@ export function TransactionRow({
           <span className="transaction-title">{transaction.title}</span>
 
           <span className="transaction-account">
-            {transaction.product.name}
+            {transaction.product?.name ?? "-"}
           </span>
         </div>
       </div>

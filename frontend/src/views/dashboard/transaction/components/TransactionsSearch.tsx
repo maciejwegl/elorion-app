@@ -1,4 +1,12 @@
-export function TransactionsSearch() {
+interface TransactionsSearchProps {
+  search: string;
+  onSearchChange: (search: string) => void;
+}
+
+export function TransactionsSearch({
+  search,
+  onSearchChange,
+}: TransactionsSearchProps) {
   return (
     <div className="search">
       <svg
@@ -24,6 +32,8 @@ export function TransactionsSearch() {
         name="transaction-search"
         placeholder="Search transactions..."
         autoComplete="off"
+        value={search}
+        onChange={(event) => onSearchChange(event.target.value)}
       />
     </div>
   );
