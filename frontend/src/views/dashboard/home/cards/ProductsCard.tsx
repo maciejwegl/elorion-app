@@ -3,7 +3,7 @@ import { ProductSlider } from "../components/product-slider/ProductSlider";
 import "./products-card.css";
 import type { ProductsData } from "../../../../types/products-types";
 import { useEffect, useState } from "react";
-import { fetchProducts } from "../../../../services/accountService";
+import { fetchProducts } from "../../../../services/productsService";
 
 export function ProductsCard() {
   const [data, setData] = useState<ProductsData | null>(null);

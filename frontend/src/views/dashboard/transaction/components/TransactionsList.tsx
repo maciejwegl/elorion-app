@@ -37,7 +37,7 @@ export function TransactionsList({
   dataUpdatedAt,
   isLoading,
   isError,
-  isFetching,
+  // isFetching,
   search,
   sort,
   onSearchChange,
@@ -78,15 +78,12 @@ export function TransactionsList({
           sort={sort}
           onSortChange={onSortChange}
         />
-
-        {isFetching && !isLoading && (
-          <span className="transactions-updating">Updating…</span>
-        )}
       </div>
 
       <div className="transactions-wrapper">
+        {/* {isFetching && !isLoading && <div className="operations-spinner"></div>} */}
         {isLoading ? (
-          <div className="transactions-message">Loading transactions…</div>
+          <div className="operations-spinner"></div>
         ) : isError && transactions.length === 0 ? (
           <div className="transactions-message">
             Could not load transactions. Please adjust your filters and try

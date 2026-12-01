@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { SegmentedControls } from "../../../../../components/shared/segmented-controls/SegmentedControls";
 import type {
   SegmentedControlOption,
@@ -6,8 +6,8 @@ import type {
 } from "../../../../../components/shared/segmented-controls/SegmentedControls";
 import "./transfer-form.css";
 import { AccountDropdown } from "../../../../../components/shared/dropdown/account-dropdown/AccountDropdown";
-import { fetchAccounts } from "../../../../../services/accountService";
-import type { AccountsData } from "../../../../../services/accountService";
+import { useAccounts } from "../../../../../hooks/useAccounts";
+import { useUserMe } from "../../../../../hooks/useUserMe";
 
 const transferTypeOptions: SegmentedControlOption<TransferType>[] = [
   {
@@ -75,44 +75,49 @@ const transferTypeOptions: SegmentedControlOption<TransferType>[] = [
 ];
 
 export function TransferForm() {
-  const [accountsData, setAccountsData] = useState<AccountsData | null>(null);
   const [transferType, setTransferType] = useState<TransferType>("internal");
   const [accountFromId, setAccountFromId] = useState<string | null>(null);
   const [accountToId, setAccountToId] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetchAccounts()
-      .then((data) => {
-        const primaryAccount =
-          data.accounts.find((account) => account.isPrimary) ??
-          data.accounts[0] ??
-          null;
-        const otherAccount =
-          data.accounts.find((account) => account.id !== primaryAccount?.id) ??
-          null;
+  const {
+    data: accounts,
+    isLoading: isAccountsLoading,
+    isError: isAccountsError,
+  } = useAccounts();
 
-        setAccountsData(data);
-        setAccountFromId(primaryAccount?.id ?? null);
-        setAccountToId(otherAccount?.id ?? null);
-      })
-      .catch((error: unknown) => {
-        console.error("Could not load transfer accounts.", error);
-      });
-  }, []);
+  const {
+    data: userMe,
+    isLoading: isUserMeLoading,
+    isError: isUserMeError,
+  } = useUserMe();
 
-  const accounts = accountsData?.accounts ?? [];
-  const locale = accountsData?.locale ?? "en-US";
-  const currency = accountsData?.currency ?? "USD";
+  const availableAccounts = accounts ?? [];
+  const locale = userMe?.locale ?? "pl-PL";
+  const currency = userMe?.currency ?? "PLN";
+
+  if (accounts?.length && accountFromId === null) {
+    const primary =
+      accounts.find((account) => account.isPrimary) ?? accounts[0];
+
+    if (primary) {
+      const otherAccount = accounts.find(
+        (account) => account.id !== primary.id,
+      );
+
+      setAccountFromId(primary.id);
+      setAccountToId(otherAccount?.id ?? null);
+    }
+  }
 
   const accountFrom =
-    accounts.find((account) => account.id === accountFromId) ?? null;
+    availableAccounts.find((account) => account.id === accountFromId) ?? null;
   const accountTo =
-    accounts.find((account) => account.id === accountToId) ?? null;
+    availableAccounts.find((account) => account.id === accountToId) ?? null;
 
-  const accountsForFrom = accounts.filter(
+  const accountsForFrom = availableAccounts.filter(
     (account) => account.id !== accountFromId,
   );
-  const accountsForTo = accounts.filter(
+  const accountsForTo = availableAccounts.filter(
     (account) => account.id !== accountToId,
   );
 
@@ -135,6 +140,13 @@ export function TransferForm() {
   function handleSubmitTransfer() {
     console.log("Submit transfer");
   }
+
+  function handleReplaceAccounts() {
+    setAccountFromId(accountToId);
+    setAccountToId(accountFromId);
+  }
+
+  const isLoading = isAccountsLoading || isUserMeLoading;
 
   return (
     <div className="transfer card card-glass">
@@ -177,7 +189,11 @@ export function TransferForm() {
         onChange={setTransferType}
       />
 
-      {/* Transfer form */}
+      {isLoading && <div className="operations-spinner"></div>}
+
+      {isAccountsError && <div>Could not load accounts.</div>}
+
+      {isUserMeError && <div role="alert">Could not load user data.</div>}
 
       <form className="operation-form" action="">
         <div className="form-group">
@@ -195,7 +211,11 @@ export function TransferForm() {
           </div>
 
           <div className="direction">
-            <button className="btn-swap">
+            <button
+              className="btn-swap"
+              type="button"
+              onClick={handleReplaceAccounts}
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="32"
@@ -246,6 +266,7 @@ export function TransferForm() {
                 <div className="input-wrapper">
                   <input
                     className="input"
+                    id="external-recipient-name"
                     type="text"
                     name="recipient-name"
                     autoComplete="name"
@@ -283,6 +304,7 @@ export function TransferForm() {
 
                 <input
                   className="input"
+                  id="iban"
                   type="text"
                   name="iban"
                   autoComplete="off"
@@ -359,6 +381,7 @@ export function TransferForm() {
             </label>
 
             <input
+              id="transfer-date"
               type="date"
               name="transfer-date"
               className="input"

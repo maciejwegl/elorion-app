@@ -7,6 +7,7 @@ import { useTransactions } from "../../../hooks/useTransactions";
 import { useUserMe } from "../../../hooks/useUserMe";
 import { useEffect, useState } from "react";
 import type { TransactionQuery } from "../../../types/transaction-types";
+import { useAccounts } from "../../../hooks/useAccounts";
 
 export function TransactionsView() {
   const [params, setParams] = useState<TransactionQuery>({
@@ -60,6 +61,8 @@ export function TransactionsView() {
     isError: isUserMeError,
   } = useUserMe();
 
+  const { data: accounts } = useAccounts();
+
   const transactions =
     transactionsData?.pages.flatMap((page) => page.transactions) ?? [];
 
@@ -71,6 +74,7 @@ export function TransactionsView() {
 
         {/* FILTER PANEL */}
         <TransactionFilters
+          accounts={accounts ?? []}
           params={params}
           onParamsChange={handleParamsChange}
         />

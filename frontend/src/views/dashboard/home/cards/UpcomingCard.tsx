@@ -6,7 +6,7 @@ import { formatTransactionDate } from "../../../../utils/dateUtils";
 import { OperationsGroup } from "../components/OperationsGroup";
 import { UpcomingPaymentRow } from "../components/UpcomingPaymentsRow";
 import { groupByDate } from "../../../../utils/groupByDate";
-import { fetchPayments } from "../../../../services/accountService";
+import { fetchPayments } from "../../../../services/paymentsService";
 
 export function UpcomingCard() {
   const [data, setData] = useState<PaymentsData | null>(null);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { SegmentedControls } from "../../../../../components/shared/segmented-controls/SegmentedControls";
 import type {
   InterestRateType,
@@ -8,8 +8,8 @@ import "../loan-view.css";
 import "./loan-form.css";
 import { Link } from "react-router-dom";
 import { AccountDropdown } from "../../../../../components/shared/dropdown/account-dropdown/AccountDropdown";
-import { fetchAccounts } from "../../../../../services/accountService";
-import type { AccountsData } from "../../../../../services/accountService";
+import { useAccounts } from "../../../../../hooks/useAccounts";
+import { useUserMe } from "../../../../../hooks/useUserMe";
 
 const interestRateTypeOptions: SegmentedControlOption<InterestRateType>[] = [
   {
@@ -76,36 +76,43 @@ const interestRateTypeOptions: SegmentedControlOption<InterestRateType>[] = [
 export function LoanForm() {
   const [interestRateType, setInterestRateType] =
     useState<InterestRateType>("fixed");
-  const [accountsData, setAccountsData] = useState<AccountsData | null>(null);
   const [accountId, setAccountId] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetchAccounts()
-      .then((data) => {
-        const primaryAccount =
-          data.accounts.find((account) => account.isPrimary) ??
-          data.accounts[0] ??
-          null;
+  const {
+    data: userMe,
+    isLoading: isUserMeLoading,
+    isError: isUserMeError,
+  } = useUserMe();
 
-        setAccountsData(data);
-        setAccountId(primaryAccount?.id ?? null);
-      })
-      .catch((error: unknown) => {
-        console.error("Failed to load data", error);
-      });
-  }, []);
+  const {
+    data: accounts,
+    isLoading: isAccountsLoading,
+    isError: isAccountsError,
+  } = useAccounts();
 
-  const accounts = accountsData?.accounts ?? [];
-  const locale: string = accountsData?.locale ?? "en-US";
-  const currency: string = accountsData?.currency ?? "USD";
+  const availableAccounts = accounts ?? [];
+  const locale = userMe?.locale ?? "pl-PL";
+  const currency = userMe?.currency ?? "PLN";
 
-  const account = accounts.find((acc) => acc.id === accountId) ?? null;
+  const account =
+    availableAccounts?.find((acc) => acc.id === accountId) ?? null;
+  const accountToShow = availableAccounts?.filter(
+    (acc) => acc.id !== accountId,
+  );
 
-  const accountToShow = accounts.filter((acc) => acc.id !== accountId);
+  if (accounts?.length && accountId === null) {
+    const primary = accounts.find((acc) => acc.isPrimary) ?? accounts[0];
+
+    if (primary) {
+      setAccountId(primary.id);
+    }
+  }
 
   function selectAccount(selectedAccountId: string) {
     setAccountId(selectedAccountId);
   }
+
+  const isLoading = isAccountsLoading || isUserMeLoading;
 
   return (
     <div className="loan card card-glass" id="loan-form-card">
@@ -141,6 +148,12 @@ export function LoanForm() {
           select loan purpose.
         </p>
       </header>
+
+      {isLoading && <div className="operations-spinner"></div>}
+
+      {isAccountsError && <div>Could not load accounts.</div>}
+
+      {isUserMeError && <div role="alert">Could not load user data.</div>}
 
       <form className="operation-form" id="loan-form">
         {/* Payout Target Account & Loan Purpose Grid */}

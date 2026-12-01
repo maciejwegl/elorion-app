@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { SegmentedControls } from "../../../../components/shared/segmented-controls/SegmentedControls";
 import { useIsDesktop } from "../../../../hooks/useIsDesktop";
 import type { TransactionQuery } from "../../../../types/transaction-types";
+import type { Account } from "../../../../types/products-types";
 
 const transactionTypeOptions: SegmentedControlOption<TransactionType>[] = [
   {
@@ -40,11 +41,13 @@ const dateRangeOptions: SegmentedControlOption<DateRange>[] = [
 ];
 
 interface TransactionFiltersProps {
+  accounts: Account[];
   params: TransactionQuery;
   onParamsChange: (updates: Partial<TransactionQuery>) => void;
 }
 
 export function TransactionFilters({
+  accounts,
   params,
   onParamsChange,
 }: TransactionFiltersProps) {
@@ -162,8 +165,12 @@ export function TransactionFilters({
                     })
                   }
                 >
-                  <option value="">Primary Account</option>
-                  <option value="">DebitCard</option>
+                  <option value="">All accounts</option>
+                  {accounts.map((account) => (
+                    <option key={account.id} value={account.id}>
+                      {account.name}
+                    </option>
+                  ))}
                 </select>
                 <svg
                   className="select-arrow"
