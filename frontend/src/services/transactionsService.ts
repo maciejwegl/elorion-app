@@ -21,11 +21,7 @@ export async function fetchTransactions(
     ? `/api/transactions?${queryString}`
     : "/api/transactions";
 
-  // return apiRequest<TransactionsResult>(url);
-
   const result = await apiRequest<TransactionsResult>(url);
-
-  console.log("Transactions API response:", result);
 
   return result;
 }

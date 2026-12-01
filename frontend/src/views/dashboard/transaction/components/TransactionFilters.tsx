@@ -7,6 +7,7 @@ import "./transaction-filters.css";
 import { useEffect, useState } from "react";
 import { SegmentedControls } from "../../../../components/shared/segmented-controls/SegmentedControls";
 import { useIsDesktop } from "../../../../hooks/useIsDesktop";
+import type { TransactionQuery } from "../../../../types/transaction-types";
 
 const transactionTypeOptions: SegmentedControlOption<TransactionType>[] = [
   {
@@ -14,22 +15,22 @@ const transactionTypeOptions: SegmentedControlOption<TransactionType>[] = [
     content: <>all</>,
   },
   {
-    value: "incomes",
+    value: "income",
     content: <>incomes</>,
   },
   {
-    value: "expenses",
+    value: "expense",
     content: <>expenses</>,
   },
 ];
 
 const dateRangeOptions: SegmentedControlOption<DateRange>[] = [
   {
-    value: "14 days",
+    value: "14",
     content: <>14 days</>,
   },
   {
-    value: "30 days",
+    value: "30",
     content: <>30 days</>,
   },
   {
@@ -38,14 +39,18 @@ const dateRangeOptions: SegmentedControlOption<DateRange>[] = [
   },
 ];
 
-export function TransactionFilters() {
+interface TransactionFiltersProps {
+  params: TransactionQuery;
+  onParamsChange: (updates: Partial<TransactionQuery>) => void;
+}
+
+export function TransactionFilters({
+  params,
+  onParamsChange,
+}: TransactionFiltersProps) {
   const isDesktop = useIsDesktop();
   const [isOpen, setIsOpen] = useState<boolean>(isDesktop);
   const [prevIsDesktop, setPrevIsDesktop] = useState<boolean>(isDesktop);
-  const [transactionType, setTransactionType] =
-    useState<TransactionType>("all");
-
-  const [dateRange, setDateRange] = useState<DateRange>("all");
 
   if (isDesktop !== prevIsDesktop) {
     setPrevIsDesktop(isDesktop);
@@ -105,7 +110,24 @@ export function TransactionFilters() {
               <path d="M19 18l1 0" />
             </svg>
           </button>
-          <button type="button" className="btn-text" id="clear-all-filters">
+          <button
+            type="button"
+            className="btn-text"
+            id="clear-all-filters"
+            onClick={() =>
+              onParamsChange({
+                accountId: undefined,
+                type: "all",
+                dateRange: "all",
+                dateFrom: undefined,
+                dateTo: undefined,
+                amountFrom: undefined,
+                amountTo: undefined,
+                search: undefined,
+                sort: "latest",
+              })
+            }
+          >
             <span>Reset filters</span>
             <span id="filters-number"></span>
             <svg
@@ -133,7 +155,12 @@ export function TransactionFilters() {
                   className="by-account"
                   name="filter-by-account"
                   id="filter-by-account"
-                  data-filter-kind="account"
+                  value={params.accountId ?? ""}
+                  onChange={(event) =>
+                    onParamsChange({
+                      accountId: event.target.value || undefined,
+                    })
+                  }
                 >
                   <option value="">Primary Account</option>
                   <option value="">DebitCard</option>
@@ -158,9 +185,9 @@ export function TransactionFilters() {
             <div className="filter-field by-transaction-type">
               <SegmentedControls
                 ariaLabel="Transaction type"
-                value={transactionType}
+                value={params.type}
                 options={transactionTypeOptions}
-                onChange={setTransactionType}
+                onChange={(value) => onParamsChange({ type: value })}
               />
             </div>
             <div className="filter-field by-amount col2">
@@ -170,7 +197,15 @@ export function TransactionFilters() {
                   type="number"
                   name="amount-from"
                   id="amount-from"
-                  data-filter-kind="amountFrom"
+                  value={params.amountFrom ?? ""}
+                  onChange={(event) =>
+                    onParamsChange({
+                      amountFrom:
+                        event.target.value === ""
+                          ? undefined
+                          : Number(event.target.value),
+                    })
+                  }
                 />
               </div>
 
@@ -180,16 +215,24 @@ export function TransactionFilters() {
                   type="number"
                   name="amount-to"
                   id="amount-to"
-                  data-filter-kind="amountTo"
+                  value={params.amountTo ?? ""}
+                  onChange={(event) =>
+                    onParamsChange({
+                      amountTo:
+                        event.target.value === ""
+                          ? undefined
+                          : Number(event.target.value),
+                    })
+                  }
                 />
               </div>
             </div>
             <div className="filter-field by-date">
               <SegmentedControls
                 ariaLabel="Date range"
-                value={dateRange}
+                value={params.dateRange}
                 options={dateRangeOptions}
-                onChange={setDateRange}
+                onChange={(value) => onParamsChange({ dateRange: value })}
               />
             </div>
             <div className="filter-field by-custom-dates col2">
@@ -199,7 +242,12 @@ export function TransactionFilters() {
                   type="date"
                   name="date-from"
                   id="date-from"
-                  data-filter-kind="dateFrom"
+                  value={params.dateFrom ?? ""}
+                  onChange={(event) =>
+                    onParamsChange({
+                      dateFrom: event.target.value || undefined,
+                    })
+                  }
                 />
               </div>
               <div className="input-field">
@@ -208,7 +256,10 @@ export function TransactionFilters() {
                   type="date"
                   name="date-to"
                   id="date-to"
-                  data-filter-kind="dateTo"
+                  value={params.dateTo ?? ""}
+                  onChange={(event) =>
+                    onParamsChange({ dateTo: event.target.value || undefined })
+                  }
                 />
               </div>
             </div>

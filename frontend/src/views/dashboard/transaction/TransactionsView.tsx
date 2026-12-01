@@ -5,19 +5,54 @@ import { TransactionFilters } from "./components/TransactionFilters";
 import { TransactionsList } from "./components/TransactionsList";
 import { useTransactions } from "../../../hooks/useTransactions";
 import { useUserMe } from "../../../hooks/useUserMe";
+import { useEffect, useState } from "react";
+import type { TransactionQuery } from "../../../types/transaction-types";
 
 export function TransactionsView() {
-  const {
-    data: transactionsData,
-    dataUpdatedAt,
-    isLoading: isTransactionsLoading,
-    isError: isTransactionsError,
-  } = useTransactions({
+  const [params, setParams] = useState<TransactionQuery>({
     type: "all",
     dateRange: "all",
     sort: "latest",
     limit: 20,
   });
+
+  const [searchInput, setSearchInput] = useState(params.search ?? "");
+
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      setParams((prevParams) => {
+        const search = searchInput.trim() || undefined;
+
+        if ((prevParams.search ?? "") === search) {
+          return prevParams;
+        }
+
+        return {
+          ...prevParams,
+          search,
+          cursor: undefined,
+        };
+      });
+    }, 300);
+
+    return () => clearTimeout(timeoutId);
+  }, [searchInput]);
+
+  function handleParamsChange(updates: Partial<TransactionQuery>) {
+    setParams((prevParams) => ({
+      ...prevParams,
+      ...updates,
+      cursor: undefined,
+    }));
+  }
+
+  const {
+    data: transactionsData,
+    dataUpdatedAt,
+    isLoading: isTransactionsLoading,
+    isError: isTransactionsError,
+    isFetching: isTransactionsFetching,
+  } = useTransactions(params);
 
   const {
     data: userMe,
@@ -25,24 +60,8 @@ export function TransactionsView() {
     isError: isUserMeError,
   } = useUserMe();
 
-  const isLoading = isTransactionsLoading || isUserMeLoading;
-  const isError = isTransactionsError || isUserMeError;
-
-  if (isLoading) {
-    return (
-      <section className="view transactions-view" id="transactions-view">
-        <div className="container">Loading transactions…</div>
-      </section>
-    );
-  }
-
-  if (isError || !transactionsData || !userMe) {
-    return (
-      <section className="view transactions-view" id="transactions-view">
-        <div className="container">Could not load transactions.</div>
-      </section>
-    );
-  }
+  const transactions =
+    transactionsData?.pages.flatMap((page) => page.transactions) ?? [];
 
   return (
     <section className="view transactions-view" id="transactions-view">
@@ -51,17 +70,25 @@ export function TransactionsView() {
         <TransactionsSummary />
 
         {/* FILTER PANEL */}
-        <TransactionFilters />
+        <TransactionFilters
+          params={params}
+          onParamsChange={handleParamsChange}
+        />
 
         {/* TRANSACTIONS LIST  */}
         <TransactionsList
-          transactions={transactionsData.pages.flatMap(
-            (page) => page.transactions,
-          )}
-          locale={userMe.locale}
-          currency={userMe.currency}
-          timezone={userMe.timezone}
+          transactions={transactions}
+          locale={userMe?.locale ?? "pl-PL"}
+          currency={userMe?.currency ?? "PLN"}
+          timezone={userMe?.timezone ?? "Europe/Warsaw"}
           dataUpdatedAt={dataUpdatedAt}
+          isLoading={isTransactionsLoading || isUserMeLoading}
+          isError={isTransactionsError || isUserMeError}
+          isFetching={isTransactionsFetching}
+          sort={params.sort}
+          onSortChange={(sort) => handleParamsChange({ sort })}
+          search={searchInput}
+          onSearchChange={setSearchInput}
         />
       </div>
     </section>

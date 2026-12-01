@@ -2,8 +2,8 @@ import { useLayoutEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import "./segmented-controls.css";
 
-export type TransactionType = "all" | "incomes" | "expenses";
-export type DateRange = "14 days" | "30 days" | "all";
+export type TransactionType = "all" | "income" | "expense";
+export type DateRange = "14" | "30" | "all";
 export type InterestRateType = "fixed" | "variable";
 export type TransferType = "internal" | "external";
 

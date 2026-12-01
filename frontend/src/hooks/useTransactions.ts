@@ -1,4 +1,8 @@
-import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
+import {
+  useQuery,
+  useInfiniteQuery,
+  keepPreviousData,
+} from "@tanstack/react-query";
 import type { TransactionQuery } from "../types/transaction-types";
 import { fetchRecentTransactions } from "../services/transactionsService";
 import { fetchTransactions } from "../services/transactionsService";
@@ -24,16 +28,14 @@ export function useTransactions(params: TransactionQuery) {
         ...params,
         cursor: pageParam,
       };
-      console.log("Transactions query params:", query);
+
       return fetchTransactions(query);
     },
-    // fetchTransactions({
-    //   ...params,
-    //   cursor: pageParam,
-    // }),
+
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) =>
       lastPage.hasMore ? (lastPage.nextCursor ?? undefined) : undefined,
+    placeholderData: keepPreviousData,
     refetchOnWindowFocus: false,
   });
 }
