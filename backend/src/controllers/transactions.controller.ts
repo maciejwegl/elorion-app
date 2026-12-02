@@ -7,34 +7,11 @@ import {
 } from "../services/transactions.service";
 import { TransactionQuery } from "../types/transactions.types";
 import { CursorSortMismatchError } from "../repositories/transactions.repository";
+import { getOptionalNumber, getQueryString } from "../utils/queryUtils";
 
 type TransactionType = "all" | "income" | "expense";
 type TransactionSort = "latest" | "oldest" | "highest" | "lowest";
 type TransactionDateRange = "all" | "14" | "30";
-
-function getQueryString(value: unknown, name: string): string | undefined {
-  if (value === undefined) {
-    return undefined;
-  }
-
-  if (typeof value !== "string") {
-    throw new HttpError(400, `Invalid "${name}" parameter.`);
-  }
-  return value.trim();
-}
-
-function getOptionalNumber(value: unknown, name: string): number | undefined {
-  const stringValue = getQueryString(value, name);
-
-  if (stringValue === undefined) {
-    return undefined;
-  }
-  const numberValue = Number(stringValue);
-  if (!Number.isFinite(numberValue) || numberValue < 0) {
-    throw new HttpError(400, `Invalid "${name}" parameter.`);
-  }
-  return numberValue;
-}
 
 function getTransactionQuery(query: Request["query"]): TransactionQuery {
   const accountId = getQueryString(query.accountId, "accountId");
