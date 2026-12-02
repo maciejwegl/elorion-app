@@ -16,7 +16,7 @@ export function UpcomingPaymentRow({
   locale,
   currency,
 }: UpcomingPaymentRowProps) {
-  const category = getTransactionCategory(payment.category.id);
+  const category = getTransactionCategory(payment.category?.id ?? "other");
   const logo = getLogo(payment.recipient.name, merchantLogos);
   return (
     <div className="operation-row">
