@@ -76,6 +76,17 @@ export function TransactionFilters({
     setIsOpen((prevIsOpen) => !prevIsOpen);
   }
 
+  const hasActiveFilters =
+    params.accountId !== undefined ||
+    params.type !== "all" ||
+    params.dateRange !== "all" ||
+    params.dateFrom !== undefined ||
+    params.dateTo !== undefined ||
+    params.amountFrom !== undefined ||
+    params.amountTo !== undefined ||
+    params.search !== undefined ||
+    params.sort !== "latest";
+
   return (
     <div className="card card-glass filter-panel">
       <div className="container-sm">
@@ -113,42 +124,45 @@ export function TransactionFilters({
               <path d="M19 18l1 0" />
             </svg>
           </button>
-          <button
-            type="button"
-            className="btn-text"
-            id="clear-all-filters"
-            onClick={() =>
-              onParamsChange({
-                accountId: undefined,
-                type: "all",
-                dateRange: "all",
-                dateFrom: undefined,
-                dateTo: undefined,
-                amountFrom: undefined,
-                amountTo: undefined,
-                search: undefined,
-                sort: "latest",
-              })
-            }
-          >
-            <span>Reset filters</span>
-            <span id="filters-number"></span>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="lucide lucide-x-icon lucide-x"
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              className="btn-text"
+              id="clear-all-filters"
+              onClick={() =>
+                onParamsChange({
+                  accountId: undefined,
+                  type: "all",
+                  dateRange: "all",
+                  dateFrom: undefined,
+                  dateTo: undefined,
+                  amountFrom: undefined,
+                  amountTo: undefined,
+                  search: undefined,
+                  sort: "latest",
+                })
+              }
             >
-              <path d="M18 6 6 18" />
-              <path d="m6 6 12 12" />
-            </svg>
-          </button>
+              <span>Reset filters</span>
+              <span id="filters-number"></span>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="lucide lucide-x-icon lucide-x"
+              >
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          )}
         </div>
         <div className={`filters ${isOpen ? "is-open" : ""}`} id="filters">
           <div className="filters-content">

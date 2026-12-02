@@ -219,3 +219,8 @@
   width: 100%;
   padding-left: 4rem;
 }
+
+.sidebar-icon {
+  display: grid;
+  place-items: center;
+}

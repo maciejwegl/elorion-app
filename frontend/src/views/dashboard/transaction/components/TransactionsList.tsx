@@ -1,5 +1,4 @@
 import "./transactions-list.css";
-import { Fragment } from "react";
 import { groupByDate } from "../../../../utils/groupByDate";
 import { TransactionRow } from "./TransactionRow";
 import {
@@ -7,12 +6,13 @@ import {
   formatTransactionDate,
 } from "../../../../utils/dateUtils";
 import { TransactionDetails } from "./TransactionsDetails";
-import { useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { TransactionsToolbar } from "./TransactionsToolbar";
 import type {
   Transaction,
   TransactionSort,
 } from "../../../../types/transaction-types";
+import type { FetchNextPageOptions } from "@tanstack/react-query";
 
 type TransactionsListProps = {
   transactions: Transaction[];
@@ -23,6 +23,9 @@ type TransactionsListProps = {
   isLoading: boolean;
   isError: boolean;
   isFetching: boolean;
+  fetchNextPage: (options?: FetchNextPageOptions) => Promise<unknown>;
+  hasNextPage: boolean;
+  isFetchingNextPage: boolean;
   search: string;
   onSearchChange: (search: string) => void;
   sort: TransactionSort;
@@ -37,7 +40,10 @@ export function TransactionsList({
   dataUpdatedAt,
   isLoading,
   isError,
-  // isFetching,
+  isFetching,
+  fetchNextPage,
+  hasNextPage,
+  isFetchingNextPage,
   search,
   sort,
   onSearchChange,
@@ -46,6 +52,31 @@ export function TransactionsList({
   const [openTransactionId, setOpenTransactionId] = useState<string | null>(
     null,
   );
+
+  const observerTarget = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const target = observerTarget.current;
+
+    if (!target || !hasNextPage || isFetching) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          fetchNextPage();
+        }
+      },
+      {
+        threshold: 0,
+      },
+    );
+
+    observer.observe(target);
+
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetching, fetchNextPage]);
 
   function toggleDetails(id: string) {
     const isOpen = openTransactionId === id;
@@ -135,6 +166,10 @@ export function TransactionsList({
                 </section>
               ))}
             </div>
+
+            <div ref={observerTarget} className="transactions-load-trigger" />
+
+            {isFetchingNextPage && <div className="operations-spinner"></div>}
           </div>
         )}
       </div>

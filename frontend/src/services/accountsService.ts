@@ -1,9 +1,6 @@
 import type { Account } from "../types/products-types";
+import { isNonEmptyString, isRecord } from "../utils/helpers";
 import { apiRequest } from "./apiRequest";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function parseAccount(value: unknown, index: number): Account {
   if (!isRecord(value)) {
@@ -12,10 +9,10 @@ function parseAccount(value: unknown, index: number): Account {
 
   const identification = value.identification;
   if (
-    typeof value.id !== "string" ||
-    typeof value.name !== "string" ||
-    typeof value.productType !== "string" ||
-    typeof value.currency !== "string" ||
+    !isNonEmptyString(value.id) ||
+    !isNonEmptyString(value.name) ||
+    !isNonEmptyString(value.productType) ||
+    !isNonEmptyString(value.currency) ||
     typeof value.balance !== "number" ||
     !Number.isFinite(value.balance) ||
     typeof value.interestRate !== "number" ||
@@ -23,8 +20,8 @@ function parseAccount(value: unknown, index: number): Account {
     typeof value.isPrimary !== "boolean" ||
     typeof value.status !== "string" ||
     !isRecord(identification) ||
-    typeof identification.type !== "string" ||
-    typeof identification.value !== "string"
+    !isNonEmptyString(identification.type) ||
+    !isNonEmptyString(identification.value)
   ) {
     throw new Error(`Account data at index ${index} is invalid.`);
   }

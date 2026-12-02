@@ -53,6 +53,9 @@ export function TransactionsView() {
     isLoading: isTransactionsLoading,
     isError: isTransactionsError,
     isFetching: isTransactionsFetching,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
   } = useTransactions(params);
 
   const {
@@ -89,6 +92,9 @@ export function TransactionsView() {
           isLoading={isTransactionsLoading || isUserMeLoading}
           isError={isTransactionsError || isUserMeError}
           isFetching={isTransactionsFetching}
+          fetchNextPage={fetchNextPage}
+          hasNextPage={hasNextPage}
+          isFetchingNextPage={isFetchingNextPage}
           sort={params.sort}
           onSortChange={(sort) => handleParamsChange({ sort })}
           search={searchInput}

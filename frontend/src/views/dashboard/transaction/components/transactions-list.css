@@ -415,6 +415,11 @@
   padding-top: 3rem;
 }
 
+.transactions-load-trigger {
+  width: 100%;
+  height: 1px;
+}
+
 @media (min-width: 390px) {
   .transactions-view .transactions-card-header {
     align-items: flex-start;
