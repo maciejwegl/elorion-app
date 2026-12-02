@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { SegmentedControls } from "../../../../components/shared/segmented-controls/SegmentedControls";
 import { useIsDesktop } from "../../../../hooks/useIsDesktop";
 import type { TransactionQuery } from "../../../../types/transaction-types";
+import type { Account } from "../../../../types/products-types";
 
 const transactionTypeOptions: SegmentedControlOption<TransactionType>[] = [
   {
@@ -40,11 +41,13 @@ const dateRangeOptions: SegmentedControlOption<DateRange>[] = [
 ];
 
 interface TransactionFiltersProps {
+  accounts: Account[];
   params: TransactionQuery;
   onParamsChange: (updates: Partial<TransactionQuery>) => void;
 }
 
 export function TransactionFilters({
+  accounts,
   params,
   onParamsChange,
 }: TransactionFiltersProps) {
@@ -72,6 +75,17 @@ export function TransactionFilters({
     if (isDesktop) return;
     setIsOpen((prevIsOpen) => !prevIsOpen);
   }
+
+  const hasActiveFilters =
+    params.accountId !== undefined ||
+    params.type !== "all" ||
+    params.dateRange !== "all" ||
+    params.dateFrom !== undefined ||
+    params.dateTo !== undefined ||
+    params.amountFrom !== undefined ||
+    params.amountTo !== undefined ||
+    params.search !== undefined ||
+    params.sort !== "latest";
 
   return (
     <div className="card card-glass filter-panel">
@@ -110,42 +124,45 @@ export function TransactionFilters({
               <path d="M19 18l1 0" />
             </svg>
           </button>
-          <button
-            type="button"
-            className="btn-text"
-            id="clear-all-filters"
-            onClick={() =>
-              onParamsChange({
-                accountId: undefined,
-                type: "all",
-                dateRange: "all",
-                dateFrom: undefined,
-                dateTo: undefined,
-                amountFrom: undefined,
-                amountTo: undefined,
-                search: undefined,
-                sort: "latest",
-              })
-            }
-          >
-            <span>Reset filters</span>
-            <span id="filters-number"></span>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="lucide lucide-x-icon lucide-x"
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              className="btn-text"
+              id="clear-all-filters"
+              onClick={() =>
+                onParamsChange({
+                  accountId: undefined,
+                  type: "all",
+                  dateRange: "all",
+                  dateFrom: undefined,
+                  dateTo: undefined,
+                  amountFrom: undefined,
+                  amountTo: undefined,
+                  search: undefined,
+                  sort: "latest",
+                })
+              }
             >
-              <path d="M18 6 6 18" />
-              <path d="m6 6 12 12" />
-            </svg>
-          </button>
+              <span>Reset filters</span>
+              <span id="filters-number"></span>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="lucide lucide-x-icon lucide-x"
+              >
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          )}
         </div>
         <div className={`filters ${isOpen ? "is-open" : ""}`} id="filters">
           <div className="filters-content">
@@ -162,8 +179,12 @@ export function TransactionFilters({
                     })
                   }
                 >
-                  <option value="">Primary Account</option>
-                  <option value="">DebitCard</option>
+                  <option value="">All accounts</option>
+                  {accounts.map((account) => (
+                    <option key={account.id} value={account.id}>
+                      {account.name}
+                    </option>
+                  ))}
                 </select>
                 <svg
                   className="select-arrow"

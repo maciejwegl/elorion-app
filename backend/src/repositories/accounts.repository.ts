@@ -1,7 +1,7 @@
 import { pool } from "../config/database";
 import type { AccountStatus } from "../types/account.types";
 
-type AccountRow = {
+type AccountsRow = {
   id: string;
   name: string;
   productType: string;
@@ -16,8 +16,8 @@ type AccountRow = {
 
 export async function findAccountByUserId(
   userId: string,
-): Promise<AccountRow[]> {
-  const result = await pool.query<AccountRow>(
+): Promise<AccountsRow[]> {
+  const result = await pool.query<AccountsRow>(
     `SELECT
             id,
             name,

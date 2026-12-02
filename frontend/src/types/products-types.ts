@@ -26,16 +26,23 @@ export type Card = {
   designId: string;
   network: string;
   linkedAccountId: string;
-  number: string;
+  maskedNumber: string;
   lastFourDigits: string;
   expiryDate: string;
   status: string;
-  creditLimit?: number;
-  availableCredit?: number;
+  creditLimit: number | null;
+  availableCredit: number | null;
+};
+
+export type LoanComission = {
+  fixed: { type: string; value: number };
+  variable: { type: string; value: number };
 };
 
 // Loan offer
 export type LoanOffer = {
+  id: string;
+  name: string;
   minAmount: number;
   maxAmount: number;
   minInstallments: number;
@@ -43,17 +50,15 @@ export type LoanOffer = {
   fixedInterestRate: number;
   variableInterestRate: number;
   variableInterestMargin: number;
+  fixedInterestMargin: number;
   currency: string;
-  referenceRateIndicator: string;
+  referenceRateIndicator: string | null;
   rateRevisionMonths: number;
-  commission: {
-    fixed: { type: string; value: number };
-    variable: { type: string; value: number };
-  };
-  apr: number;
+  commission: LoanComission;
+  apr: number | null;
   status: string;
-  validUntil: string;
-  lastCalculatedAt: string;
+  validUntil: string | null;
+  lastCalculatedAt: string | null;
 };
 
 //Loan Installment
@@ -105,14 +110,14 @@ export type Loans = {
   activeLoans: ActiveLoan[];
 };
 
-export type ProductsData = {
-  accounts: Account[];
-  cards: Card[];
-  loans: Loans;
+export interface ProductsData {
+  accounts: Account[] | undefined;
+  cards: Card[] | undefined;
+  loans: ActiveLoan[] | undefined;
   locale: string;
   currency: string;
   timezone: string;
-};
+}
 
 export type ProductItem = {
   id: string;
@@ -125,3 +130,10 @@ export type ProductItem = {
   detailLabel: string;
   detailValue: string;
 };
+
+type QueryStatus = { isLoading: boolean; isError: boolean };
+
+export type ProductsStatus = Record<
+  "accounts" | "cards" | "loans",
+  QueryStatus
+>;

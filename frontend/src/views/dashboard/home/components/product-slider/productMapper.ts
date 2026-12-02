@@ -45,7 +45,7 @@ export function mapCard(
     productType: "card",
     logo: getCardVisual(card),
     name: card.name,
-    secondary: maskCardNumber(card.number),
+    secondary: maskCardNumber(card.maskedNumber),
     badge: isCredit ? "Credit" : "Debit",
     detailLabel: isCredit ? "Available" : "Expire",
     detailValue: isCredit

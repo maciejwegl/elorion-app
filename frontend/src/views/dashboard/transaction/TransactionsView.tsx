@@ -7,6 +7,7 @@ import { useTransactions } from "../../../hooks/useTransactions";
 import { useUserMe } from "../../../hooks/useUserMe";
 import { useEffect, useState } from "react";
 import type { TransactionQuery } from "../../../types/transaction-types";
+import { useAccounts } from "../../../hooks/useAccounts";
 
 export function TransactionsView() {
   const [params, setParams] = useState<TransactionQuery>({
@@ -52,6 +53,9 @@ export function TransactionsView() {
     isLoading: isTransactionsLoading,
     isError: isTransactionsError,
     isFetching: isTransactionsFetching,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
   } = useTransactions(params);
 
   const {
@@ -59,6 +63,8 @@ export function TransactionsView() {
     isLoading: isUserMeLoading,
     isError: isUserMeError,
   } = useUserMe();
+
+  const { data: accounts } = useAccounts();
 
   const transactions =
     transactionsData?.pages.flatMap((page) => page.transactions) ?? [];
@@ -71,6 +77,7 @@ export function TransactionsView() {
 
         {/* FILTER PANEL */}
         <TransactionFilters
+          accounts={accounts ?? []}
           params={params}
           onParamsChange={handleParamsChange}
         />
@@ -85,6 +92,9 @@ export function TransactionsView() {
           isLoading={isTransactionsLoading || isUserMeLoading}
           isError={isTransactionsError || isUserMeError}
           isFetching={isTransactionsFetching}
+          fetchNextPage={fetchNextPage}
+          hasNextPage={hasNextPage}
+          isFetchingNextPage={isFetchingNextPage}
           sort={params.sort}
           onSortChange={(sort) => handleParamsChange({ sort })}
           search={searchInput}

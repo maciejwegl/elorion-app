@@ -1,4 +1,7 @@
-import type { ProductsData } from "../../../../../types/products-types";
+import type {
+  ProductsData,
+  ProductsStatus,
+} from "../../../../../types/products-types";
 import "./product-slider.css";
 import { mapAccount, mapCard, mapLoan } from "./productMapper";
 import { ProductSlide } from "./ProductSlide";
@@ -15,12 +18,13 @@ const PRODUCT_TABS: { key: ProductKey; label: string }[] = [
 
 export function ProductSlider({
   productsData,
+  productsStatus,
 }: {
   productsData: ProductsData;
+  productsStatus: ProductsStatus;
 }) {
   const [activeProduct, setActiveProduct] = useState<ProductKey>("accounts");
   const sliderRef = useRef<HTMLDivElement>(null);
-  const { accounts, cards, loans, locale, timezone } = productsData;
 
   /* Click on tab */
   function handleTabClick(product: ProductKey) {
@@ -64,6 +68,20 @@ export function ProductSlider({
     return () => observer.disconnect();
   }, []);
 
+  const accounts = productsData?.accounts ?? [];
+  const cards = productsData?.cards ?? [];
+  const loans = productsData?.loans ?? [];
+
+  const accountItems = accounts.map((acc) =>
+    mapAccount(acc, productsData?.locale),
+  );
+  const cardsItems = cards.map((card) =>
+    mapCard(card, accounts, productsData?.locale),
+  );
+  const loansItems = loans.map((loan) =>
+    mapLoan(loan, productsData?.locale, productsData?.timezone),
+  );
+
   return (
     <div className="products-overview">
       <nav className="products-tabs">
@@ -83,14 +101,18 @@ export function ProductSlider({
         <ProductSlide
           product="accounts"
           className="accounts-slide"
-          items={accounts.map((account) => mapAccount(account, locale))}
+          items={accountItems}
+          isLoading={productsStatus.accounts.isLoading}
+          isError={productsStatus.accounts.isError}
         />
 
         {/* Cards */}
         <ProductSlide
           product="cards"
           className="cards"
-          items={cards.map((card) => mapCard(card, accounts, locale))}
+          items={cardsItems}
+          isLoading={productsStatus.cards.isLoading}
+          isError={productsStatus.cards.isError}
         >
           <AddProductButton id="order-card" label="Add new card" />
         </ProductSlide>
@@ -99,9 +121,9 @@ export function ProductSlider({
         <ProductSlide
           product="loans"
           className="loans"
-          items={loans.activeLoans.map((loan) =>
-            mapLoan(loan, locale, timezone),
-          )}
+          items={loansItems}
+          isLoading={productsStatus.loans.isLoading}
+          isError={productsStatus.loans.isError}
         >
           <AddProductButton id="get-loan" label="Get loan" />
         </ProductSlide>
