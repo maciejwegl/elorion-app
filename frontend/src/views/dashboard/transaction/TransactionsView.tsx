@@ -73,7 +73,7 @@ export function TransactionsView() {
     <section className="view transactions-view" id="transactions-view">
       <div className="container">
         {/* Transactions summary with balance, incomes & expenses */}
-        <TransactionsSummary />
+        <TransactionsSummary params={params} />
 
         {/* FILTER PANEL */}
         <TransactionFilters

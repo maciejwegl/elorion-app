@@ -48,13 +48,6 @@ export type Transaction = {
   date: string;
 };
 
-export interface TransactionsResult {
-  transactions: Transaction[];
-  nextCursor: string | null;
-  hasMore: boolean;
-  fetchedAt: string;
-}
-
 export type TransactionRow = {
   id: string;
   senderName: string;
@@ -84,8 +77,35 @@ export type TransactionCursor = {
   amount?: string;
 };
 
-export interface TransactionsRepositoryResult {
-  transactions: Transaction[];
+export type TransactionQueryRow = Omit<TransactionRow, "id"> & {
+  id: string | null;
+  balance: number;
+  incomes: number;
+  expenses: number;
+  largestTransaction: number | null;
+  smallestTransaction: number | null;
+  transactionsCount: number;
+};
+
+export type TransactionsSummary = {
+  balance: number;
+  incomes: number;
+  expenses: number;
+  largestTransaction: number | null;
+  smallestTransaction: number | null;
+  transactionsCount: number;
+};
+
+export type TransactionsRepositoryResult = {
+  rows: TransactionQueryRow[];
   nextCursor: string | null;
   hasMore: boolean;
+};
+
+export interface TransactionsResult {
+  transactions: Transaction[];
+  summary: TransactionsSummary;
+  nextCursor: string | null;
+  hasMore: boolean;
+  fetchedAt: string;
 }

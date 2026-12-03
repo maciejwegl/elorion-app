@@ -1,13 +1,45 @@
+import { useTransactions } from "../../../../hooks/useTransactions";
+import { useUserMe } from "../../../../hooks/useUserMe";
+import type { TransactionQuery } from "../../../../types/transaction-types";
+import { formatCurrency } from "../../../../utils/formatCurrency";
 import "./transactions-summary.css";
 
-export function TransactionsSummary() {
+interface TransactionsSummaryProps {
+  params: TransactionQuery;
+}
+
+export function TransactionsSummary({ params }: TransactionsSummaryProps) {
+  const { data, isPending, isError } = useTransactions(params);
+
+  const summary = data?.pages[0]?.summary;
+
+  const { data: userMe } = useUserMe();
+
+  const locale = userMe?.locale ?? "pl-PL";
+  const currency = userMe?.currency ?? "PLN";
+
+  if (isPending) {
+    return (
+      <div className="transactions-message">
+        <div className="operations-spinner"></div>
+        Your summary is loading...
+      </div>
+    );
+  }
+
+  if (isError) {
+    <div className="transactions-message">
+      Could not load transactions summary, try again later.
+    </div>;
+  }
+
   return (
     <div className="card card-glass summary" id="transactions-summary">
       <div className="summary-item summary-balance">
         <div className="balance-wrapper">
           <span className="summary-label">Total balance:</span>
           <span className="summary-value" id="summary-balance">
-            4 569,00 PLN
+            {formatCurrency(Number(summary?.balance), locale, currency)}
           </span>
         </div>
       </div>
@@ -30,7 +62,7 @@ export function TransactionsSummary() {
           </svg>
           <span className="numbers-label">Incomes:</span>
           <span className="numbers-value" id="summary-in">
-            4523,00 PLN
+            {formatCurrency(Number(summary?.incomes), locale, currency)}
           </span>
         </div>
         <div className="numbers-expenses">
@@ -51,7 +83,7 @@ export function TransactionsSummary() {
           </svg>
           <span className="numbers-label">Expenses:</span>
           <span className="numbers-value" id="summary-out">
-            3124,00 PLN
+            {formatCurrency(Number(summary?.expenses), locale, currency)}
           </span>
         </div>
       </div>
@@ -90,7 +122,7 @@ export function TransactionsSummary() {
           </span>
           <span className="stat-label">Transactions:</span>
           <span className="stat-value" id="transactions-number">
-            21
+            {summary?.transactionsCount}
           </span>
         </div>
 
@@ -118,7 +150,38 @@ export function TransactionsSummary() {
           </span>
           <span className="stat-label">Largest:</span>
           <span className="stat-value" id="max-transaction">
-            2121,00 PLN
+            {formatCurrency(
+              Number(summary?.largestTransaction),
+              locale,
+              currency,
+            )}
+          </span>
+        </div>
+        <div className="stat-item smallest">
+          <span className="stat-icon">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="lucide lucide-arrow-down-right preview-icon"
+            >
+              <path d="m7 7 10 10" />
+              <path d="M17 7v10H7" />
+            </svg>
+          </span>
+          <span className="stat-label">Lowest:</span>
+          <span className="stat-value" id="max-transaction">
+            {formatCurrency(
+              Number(summary?.smallestTransaction),
+              locale,
+              currency,
+            )}
           </span>
         </div>
       </div>
