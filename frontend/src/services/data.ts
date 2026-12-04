@@ -959,6 +959,25 @@ export const accountVisuals = {
   },
 };
 
+export const accountCardBackgrounds = {
+  "personal-current": {
+    background:
+      "linear-gradient(225deg, rgba(8, 52, 66, 0.8) 0%, rgba(11, 83, 96, 0.8) 30%, rgba(18, 139, 135, 0.8) 65%, rgba(60, 200, 180, 0.8) 100%)",
+  },
+  savings: {
+    background:
+      "linear-gradient(225deg, rgba(16, 36, 80, 0.8) 0%, rgba(23, 59, 114, 0.8) 30%, rgba(53, 107, 192, 0.8) 65%, rgba(124, 79, 181, 0.8) 100%)",
+  },
+  "credit-card-account": {
+    background:
+      "linear-gradient(225deg, rgba(31, 24, 56, 0.8) 0%, rgba(77, 33, 91, 0.8) 40%, rgba(180, 70, 60, 0.8) 70%, rgba(235, 94, 40, 0.8) 100%)",
+  },
+  "foreign-currency": {
+    background:
+      "linear-gradient(225deg, rgba(15, 56, 44, 0.8) 0%, rgba(26, 107, 86, 0.8) 45%, rgba(42, 140, 113, 0.8) 75%, rgba(104, 216, 163, 0.8) 100%)",
+  },
+};
+
 export const cardVisuals = {
   "debit-visa-forest-green": {
     image: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Forest green Visa debit card"><defs><linearGradient id="dvg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0d3f38"/><stop offset=".58" stop-color="#216b57"/><stop offset="1" stop-color="#0a2929"/></linearGradient><linearGradient id="dvl" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="320" height="200" rx="22" fill="url(#dvg)"/><path d="M-30 152C45 92 104 214 350 58M-35 178C50 111 124 235 360 79" fill="none" stroke="#9ed2b4" stroke-width="2" opacity=".42"/><path d="M-12 20h250" stroke="url(#dvl)" stroke-width="24" opacity=".5"/><rect x="26" y="49" width="45" height="34" rx="6" fill="#d2b36c"/><path d="M26 61h45M26 72h45M41 49v34M56 49v34" fill="none" stroke="#806a3f" stroke-width="1.5"/><text x="26" y="126" fill="#e5f2e9" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="2">DEBIT</text><text x="268" y="159" fill="#fff" font-family="Arial,sans-serif" font-size="13" font-weight="700" font-style="italic">VISA</text><text x="26" y="172" fill="#d8eee0" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.5">ELORION BANK</text></svg>`,

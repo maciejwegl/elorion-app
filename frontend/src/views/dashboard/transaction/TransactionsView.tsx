@@ -66,6 +66,10 @@ export function TransactionsView() {
 
   const { data: accounts } = useAccounts();
 
+  function clearSearch() {
+    setSearchInput("");
+  }
+
   const transactions =
     transactionsData?.pages.flatMap((page) => page.transactions) ?? [];
 
@@ -73,13 +77,14 @@ export function TransactionsView() {
     <section className="view transactions-view" id="transactions-view">
       <div className="container">
         {/* Transactions summary with balance, incomes & expenses */}
-        <TransactionsSummary />
+        <TransactionsSummary params={params} />
 
         {/* FILTER PANEL */}
         <TransactionFilters
           accounts={accounts ?? []}
           params={params}
           onParamsChange={handleParamsChange}
+          clearSearch={clearSearch}
         />
 
         {/* TRANSACTIONS LIST  */}

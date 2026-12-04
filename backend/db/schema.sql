@@ -13,6 +13,7 @@ CREATE TABLE users (
   updated_at                  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
   UNIQUE (external_id)
+  
 );
 
 CREATE TABLE registration_requests (

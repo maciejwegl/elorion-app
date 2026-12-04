@@ -48,9 +48,18 @@ export interface TransactionQuery {
   limit: number;
   cursor?: string;
 }
+export type TransactionsSummary = {
+  balance: number;
+  incomes: number;
+  expenses: number;
+  largestTransaction: number | null;
+  smallestTransaction: number | null;
+  transactionsCount: number;
+};
 
 export interface TransactionsResult {
   transactions: Transaction[];
+  summary: TransactionsSummary;
   nextCursor: string | null;
   hasMore: boolean;
   fetchedAt: string;

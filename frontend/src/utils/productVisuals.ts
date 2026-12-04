@@ -1,9 +1,17 @@
-import { accountVisuals, cardVisuals, loanVisuals } from "../services/data";
+import {
+  accountCardBackgrounds,
+  accountVisuals,
+  cardVisuals,
+  loanVisuals,
+} from "../services/data";
 
 type IconVisual = { icon: string };
 type CardVisual = { image: string };
+type BackgroundVisual = { background: string };
 
 const accountIcons: Record<string, IconVisual> = accountVisuals;
+const accountBackgrounds: Record<string, BackgroundVisual> =
+  accountCardBackgrounds;
 const loanIcons: Record<string, IconVisual> = loanVisuals;
 const cardImages: Record<string, CardVisual> = cardVisuals;
 
@@ -16,6 +24,12 @@ function getIcon(
 
 export function getAccountIcon(account: { productType: string }) {
   return getIcon(account.productType, accountIcons);
+}
+
+export function getAccountCardBackground(account: {
+  productType: string;
+}): string | undefined {
+  return accountBackgrounds[account.productType]?.background;
 }
 
 export function getLoanIcon(loan: { productType: string }) {

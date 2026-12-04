@@ -136,10 +136,12 @@
 
 
 .transactions-view .statistics {
+  --stat-font-size: var(--fs-body);
   display: flex;
   grid-column: 1 / span 2;
   align-items: center;
   justify-content: flex-start;
+  flex-wrap: wrap;
   gap: 1rem;
 }
 
@@ -151,12 +153,13 @@
   gap: 0.6rem;
   padding: 0.6rem 1rem;
   border-radius: var(--radius-lg);
-  font-size: var(--fs-small);
+  font-size: var(--stat-font-size);
 }
 
 
 .transactions-view .stat-item svg {
-  height: var(--fs-body);
+  height: 1.2em;
+  width: 1.2em;
 }
 
 
@@ -173,6 +176,22 @@
 
 .transactions-view .stat-value {
   font-weight: var(--fw-medium);
+}
+
+
+@media (max-width: 359px) {
+
+  .transactions-view .statistics {
+    --stat-font-size: var(--fs-caption);
+    gap: 0.3rem;
+  }
+
+
+  .transactions-view .stat-item {
+    gap: 0.3rem;
+    padding: 0.6rem 0.4rem;
+  }
+
 }
 
 
@@ -210,6 +229,22 @@
 
   .transactions-view .stat-label {
     display: inline-block;
+  }
+
+}
+
+
+@media (min-width: 520px) and (max-width: 619px) {
+
+  .transactions-view .statistics {
+    --stat-font-size: var(--fs-small);
+    gap: 0.4rem;
+  }
+
+
+  .transactions-view .stat-item {
+    gap: 0.4rem;
+    padding: 0.6rem 0.5rem;
   }
 
 }
