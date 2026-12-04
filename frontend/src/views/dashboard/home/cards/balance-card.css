@@ -1,5 +1,7 @@
 .account-overview {
+  --u: 0.44rem; /* 1% szerokości karty; slider nadpisuje to wartością z szerokości kontenera */
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   color: var(--color-text-primary);
 }
@@ -63,12 +65,12 @@
   z-index: 1;
   display: grid;
   grid-template-rows: auto auto 1fr auto;
-  gap: 1.2rem;
-  width: 100%;
-  max-width: 44rem;
+  gap: calc(var(--u) * 4.1);
+  width: calc(var(--u) * 100);
   aspect-ratio: 1.65;
   margin-bottom: 1rem;
-  padding: 3rem 2rem 6rem;
+  padding: calc(var(--u) * 6.8) calc(var(--u) * 4.5) calc(var(--u) * 13.6);
+  overflow: hidden;
   border-top: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: var(--radius-lg);
   background: linear-gradient(
@@ -86,29 +88,36 @@
 
 .account-overview .account-details .type {
   display: flex;
+  gap: calc(var(--u) * 2);
   justify-content: space-between;
 }
 
 .account-overview .account-details .account-name {
-  font-size: var(--fs-body);
+  min-width: 0;
+  overflow: hidden;
+  font-size: calc(var(--u) * 3.6);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .account-overview .account-details .account-type {
-  padding-left: 1rem;
+  padding-left: calc(var(--u) * 2.3);
   border-left: 1px solid var(--color-brand);
   color: var(--text-card-muted);
-  font-size: var(--fs-small);
+  font-size: calc(var(--u) * 3);
+  white-space: nowrap;
 }
 
 .account-overview .account-details .number {
   position: relative;
   display: flex;
-  gap: 1rem;
-  font-size: var(--fs-body);
+  gap: calc(var(--u) * 2.3);
+  font-size: calc(var(--u) * 4.1);
+  white-space: nowrap;
 }
 
 .account-overview .account-details .number .copy-icon {
-  width: var(--fs-body);
+  width: calc(var(--u) * 4.1);
   border-radius: 50%;
 }
 
@@ -129,24 +138,11 @@
 
 .account-overview .account-details .owner .owner-label {
   color: var(--color-text-light);
-  font-size: var(--fs-small);
+  font-size: calc(var(--u) * 3);
   letter-spacing: var(--ls-label);
 }
 
 .account-overview .account-details .owner .owner-name {
+  font-size: calc(var(--u) * 3.6);
   text-transform: uppercase;
-}
-
-@media (min-width: 420px) {
-  .account-overview .account-details {
-    gap: 1.8rem;
-  }
-
-  .account-overview .account-details .number {
-    font-size: var(--fs-body-lg);
-  }
-
-  .account-overview .account-details .number .copy-icon {
-    width: var(--fs-body-lg);
-  }
 }

@@ -33,6 +33,13 @@ export function TransactionsSummary({ params }: TransactionsSummaryProps) {
     </div>;
   }
 
+  const incomes = summary?.incomes ?? 0;
+  const expenses = summary?.expenses ?? 0;
+  const total = incomes + expenses;
+
+  const incomesPercent = total > 0 ? (incomes / total) * 100 : 50;
+  const expensesPercent = 100 - incomesPercent;
+
   return (
     <div className="card card-glass summary" id="transactions-summary">
       <div className="summary-item summary-balance">
@@ -91,8 +98,14 @@ export function TransactionsSummary({ params }: TransactionsSummaryProps) {
       {/* Trend */}
 
       <div className="summary-item summary-trend">
-        <div className="trend-field incomes"></div>
-        <div className="trend-field expenses"></div>
+        <div
+          className="trend-field incomes"
+          style={{ width: `${incomesPercent}%` }}
+        ></div>
+        <div
+          className="trend-field expenses"
+          style={{ width: `${expensesPercent}%` }}
+        ></div>
       </div>
 
       {/* Statistics */}

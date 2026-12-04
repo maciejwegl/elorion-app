@@ -7,7 +7,7 @@ export function getAvailableAccounts<AccountItem extends Account>(
   return accounts.filter((account) => account.id !== currentAccountId);
 }
 
-function formatGroupNumbers(value: string, groupSize = 4): string {
+export function formatGroupNumbers(value: string, groupSize = 4): string {
   const normalizedValue = value.replaceAll(" ", "");
   const groups: string[] = [];
 
@@ -18,13 +18,13 @@ function formatGroupNumbers(value: string, groupSize = 4): string {
   return groups.join(" ");
 }
 
-function normalizeIdentifier(value: string | undefined): string {
+export function normalizeIdentifier(value: string | undefined): string {
   if (typeof value !== "string") return "";
 
   return value.replaceAll(" ", "");
 }
 
-function formatMaskedIdentifier(value: string, masked = true): string {
+export function formatMaskedIdentifier(value: string, masked = true): string {
   if (masked) {
     return `${value.slice(0, 4)} **** **** ${value.slice(-4)}`;
   }

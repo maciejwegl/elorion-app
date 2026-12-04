@@ -44,16 +44,27 @@ interface TransactionFiltersProps {
   accounts: Account[];
   params: TransactionQuery;
   onParamsChange: (updates: Partial<TransactionQuery>) => void;
+  clearSearch: () => void;
 }
+
+type CustomDateRangeDraft = {
+  dateFrom: string;
+  dateTo: string;
+};
 
 export function TransactionFilters({
   accounts,
   params,
   onParamsChange,
+  clearSearch,
 }: TransactionFiltersProps) {
   const isDesktop = useIsDesktop();
   const [isOpen, setIsOpen] = useState<boolean>(isDesktop);
   const [prevIsDesktop, setPrevIsDesktop] = useState<boolean>(isDesktop);
+  const [dateDraft, setDateDraft] = useState<CustomDateRangeDraft>({
+    dateFrom: params.dateFrom ?? "",
+    dateTo: params.dateTo ?? "",
+  });
 
   if (isDesktop !== prevIsDesktop) {
     setPrevIsDesktop(isDesktop);
@@ -76,6 +87,21 @@ export function TransactionFilters({
     setIsOpen((prevIsOpen) => !prevIsOpen);
   }
 
+  function handleCustomDateChange(
+    field: keyof CustomDateRangeDraft,
+    value: string,
+  ) {
+    const nextDraft = { ...dateDraft, [field]: value };
+    setDateDraft(nextDraft);
+
+    const dateFrom = nextDraft.dateFrom || undefined;
+    const dateTo = nextDraft.dateTo || undefined;
+
+    if (dateFrom && dateTo && dateFrom > dateTo) return;
+
+    onParamsChange({ dateFrom, dateTo });
+  }
+
   const hasActiveFilters =
     params.accountId !== undefined ||
     params.type !== "all" ||
@@ -86,6 +112,22 @@ export function TransactionFilters({
     params.amountTo !== undefined ||
     params.search !== undefined ||
     params.sort !== "latest";
+
+  function handleResetFilters() {
+    onParamsChange({
+      accountId: undefined,
+      type: "all",
+      dateRange: "all",
+      dateFrom: undefined,
+      dateTo: undefined,
+      amountFrom: undefined,
+      amountTo: undefined,
+      search: undefined,
+      sort: "latest",
+    });
+    setDateDraft({ dateFrom: "", dateTo: "" });
+    clearSearch();
+  }
 
   return (
     <div className="card card-glass filter-panel">
@@ -130,19 +172,7 @@ export function TransactionFilters({
               type="button"
               className="btn-text"
               id="clear-all-filters"
-              onClick={() =>
-                onParamsChange({
-                  accountId: undefined,
-                  type: "all",
-                  dateRange: "all",
-                  dateFrom: undefined,
-                  dateTo: undefined,
-                  amountFrom: undefined,
-                  amountTo: undefined,
-                  search: undefined,
-                  sort: "latest",
-                })
-              }
+              onClick={() => handleResetFilters()}
             >
               <span>Reset filters</span>
               <span id="filters-number"></span>
@@ -263,11 +293,9 @@ export function TransactionFilters({
                   type="date"
                   name="date-from"
                   id="date-from"
-                  value={params.dateFrom ?? ""}
+                  value={dateDraft.dateFrom}
                   onChange={(event) =>
-                    onParamsChange({
-                      dateFrom: event.target.value || undefined,
-                    })
+                    handleCustomDateChange("dateFrom", event.target.value)
                   }
                 />
               </div>
@@ -277,9 +305,10 @@ export function TransactionFilters({
                   type="date"
                   name="date-to"
                   id="date-to"
-                  value={params.dateTo ?? ""}
+                  min={dateDraft.dateFrom || undefined}
+                  value={dateDraft.dateTo}
                   onChange={(event) =>
-                    onParamsChange({ dateTo: event.target.value || undefined })
+                    handleCustomDateChange("dateTo", event.target.value)
                   }
                 />
               </div>

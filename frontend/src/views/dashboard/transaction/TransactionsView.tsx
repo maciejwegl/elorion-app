@@ -66,6 +66,10 @@ export function TransactionsView() {
 
   const { data: accounts } = useAccounts();
 
+  function clearSearch() {
+    setSearchInput("");
+  }
+
   const transactions =
     transactionsData?.pages.flatMap((page) => page.transactions) ?? [];
 
@@ -80,6 +84,7 @@ export function TransactionsView() {
           accounts={accounts ?? []}
           params={params}
           onParamsChange={handleParamsChange}
+          clearSearch={clearSearch}
         />
 
         {/* TRANSACTIONS LIST  */}
