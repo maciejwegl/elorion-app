@@ -8,6 +8,8 @@ import "./transfer-form.css";
 import { AccountDropdown } from "../../../../../components/shared/dropdown/account-dropdown/AccountDropdown";
 import { useAccounts } from "../../../../../hooks/useAccounts";
 import { useUserMe } from "../../../../../hooks/useUserMe";
+import { AmountField } from "../components/amountField";
+import { InputField } from "../../../../../components/shared/InputField";
 
 const transferTypeOptions: SegmentedControlOption<TransferType>[] = [
   {
@@ -297,6 +299,20 @@ export function TransferForm() {
                 <span className="error-msg"></span>
               </div>
 
+              <InputField
+                id="register-middle-name"
+                label="Middle name (optional)"
+                name="middleName"
+                type="text"
+                value={values.middleName ?? ""}
+                onChange={(event) =>
+                  handleChange("middleName", event.target.value)
+                }
+                onBlur={() => handleBlur("middleName")}
+                error={getVisibleError("middleName")}
+                autoComplete="additional-name"
+                maxLength={100}
+              />
               <div className="input-field">
                 <label className="label" htmlFor="iban">
                   Account number (IBAN)
@@ -316,7 +332,6 @@ export function TransferForm() {
             </div>
           </div>
         </div>
-
         <div className="form-group">
           <div className="input-field">
             <label className="label" htmlFor="transfer-title">
@@ -333,46 +348,7 @@ export function TransferForm() {
           </div>
         </div>
 
-        <div className="form-group">
-          <div className="input-field">
-            <label className="label" htmlFor="transfer-amount">
-              Amount
-            </label>
-
-            <div className="amount-card-box">
-              <div className="amount-input-container">
-                <input
-                  id="transfer-amount"
-                  type="text"
-                  className="amount-input-centered"
-                  placeholder="0,00 PLN"
-                  autoComplete="off"
-                  name="transfer-amount"
-                />
-              </div>
-
-              <div className="adds-wrapper">
-                <div className="quick-amounts-inside">
-                  <button type="button" className="btn-quick-amount">
-                    100 PLN
-                  </button>
-                  <button type="button" className="btn-quick-amount">
-                    200 PLN
-                  </button>
-                  <button type="button" className="btn-quick-amount">
-                    500 PLN
-                  </button>
-                </div>
-
-                <div className="available-funds-inside">
-                  Available funds:
-                  <strong>12 480,55 PLN</strong>
-                </div>
-              </div>
-            </div>
-            <span className="error-msg" role="alert"></span>
-          </div>
-        </div>
+        <AmountField />
 
         <div className="form-group">
           <div className="input-field">
@@ -390,7 +366,6 @@ export function TransferForm() {
             <span className="error-msg" role="alert"></span>
           </div>
         </div>
-
         <div className="form-actions">
           <button
             type="submit"

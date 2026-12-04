@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import logo from "../../../assets/img/elorion_logo_transparent.png";
 import "../auth.css";
 import "../login.css";
-import { InputField } from "../components/InputField";
+import { InputField } from "../../../components/shared/InputField";
 import { useState, type FormEvent } from "react";
 import {
   validateCustomerId,

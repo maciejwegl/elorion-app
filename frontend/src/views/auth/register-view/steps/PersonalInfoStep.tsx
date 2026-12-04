@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { InputField } from "../../components/InputField";
+import { InputField } from "../../../../components/shared/InputField";
 import type { PersonalInfo } from "../../../../types/register-types";
 import {
   NATIONALITY_OPTIONS,

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { InputField } from "./InputField";
+import { InputField } from "../../../components/shared/InputField";
 import "./otp-verification.css";
 
 export type OtpVerificationFormProps = {
