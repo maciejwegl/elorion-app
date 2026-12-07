@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, type ChangeEvent, type SubmitEvent } from "react";
 import { SegmentedControls } from "../../../../../components/shared/segmented-controls/SegmentedControls";
 import type {
   SegmentedControlOption,
@@ -8,8 +8,28 @@ import "./transfer-form.css";
 import { AccountDropdown } from "../../../../../components/shared/dropdown/account-dropdown/AccountDropdown";
 import { useAccounts } from "../../../../../hooks/useAccounts";
 import { useUserMe } from "../../../../../hooks/useUserMe";
-import { AmountField } from "../components/amountField";
 import { InputField } from "../../../../../components/shared/InputField";
+import { useFormValidation } from "../../../../../hooks/useFormValidation";
+
+import {
+  getTransferValidationValues,
+  validateTransfer,
+} from "../validation/transferValidation";
+import { useAppDispatch, useAppSelector } from "../../../../../hooks/redux";
+import type { TransferValidationValues } from "../../../../../types/transfer-types";
+import {
+  setFromAccountId,
+  setRecipientIban,
+  setRecipientName,
+  setToAccountId,
+  setTransferAmount,
+  setTransferDate,
+  setTransferTitle,
+  setTransferType,
+  swapTransferAccounts,
+} from "../../../../../features/operations/transfer/transferSlice";
+import { AmountField } from "../components/AmountField";
+import { useNavigate } from "react-router-dom";
 
 const transferTypeOptions: SegmentedControlOption<TransferType>[] = [
   {
@@ -77,10 +97,6 @@ const transferTypeOptions: SegmentedControlOption<TransferType>[] = [
 ];
 
 export function TransferForm() {
-  const [transferType, setTransferType] = useState<TransferType>("internal");
-  const [accountFromId, setAccountFromId] = useState<string | null>(null);
-  const [accountToId, setAccountToId] = useState<string | null>(null);
-
   const {
     data: accounts,
     isLoading: isAccountsLoading,
@@ -93,59 +109,194 @@ export function TransferForm() {
     isError: isUserMeError,
   } = useUserMe();
 
-  const availableAccounts = accounts ?? [];
+  const availableAccounts = useMemo(() => accounts ?? [], [accounts]);
   const locale = userMe?.locale ?? "pl-PL";
   const currency = userMe?.currency ?? "PLN";
 
-  if (accounts?.length && accountFromId === null) {
-    const primary =
-      accounts.find((account) => account.isPrimary) ?? accounts[0];
+  const dispatch = useAppDispatch();
+  const draft = useAppSelector((state) => state.operations.transfer.draft);
 
-    if (primary) {
-      const otherAccount = accounts.find(
-        (account) => account.id !== primary.id,
-      );
+  const validationValues = getTransferValidationValues(draft);
 
-      setAccountFromId(primary.id);
-      setAccountToId(otherAccount?.id ?? null);
+  const validation = useFormValidation<TransferValidationValues>({
+    values: validationValues,
+    validate: (values) =>
+      validateTransfer(values, draft.type, availableAccounts),
+  });
+
+  const navigate = useNavigate();
+
+  // Initialize deafult accounts
+
+  useEffect(() => {
+    if (!availableAccounts.length || draft.fromAccountId !== null) {
+      return;
     }
-  }
+
+    const primary =
+      availableAccounts.find((account) => account.isPrimary) ??
+      availableAccounts[0];
+
+    const otherAccount = availableAccounts.find(
+      (account) => account.id !== primary.id,
+    );
+
+    dispatch(setFromAccountId(primary.id));
+    dispatch(setToAccountId(otherAccount?.id ?? null));
+  }, [availableAccounts, draft.fromAccountId, dispatch]);
+
+  // Selecting accounts
 
   const accountFrom =
-    availableAccounts.find((account) => account.id === accountFromId) ?? null;
+    availableAccounts.find((account) => account.id === draft.fromAccountId) ??
+    null;
   const accountTo =
-    availableAccounts.find((account) => account.id === accountToId) ?? null;
+    availableAccounts.find((account) => account.id === draft.toAccountId) ??
+    null;
+
+  /* Dropdown options */
 
   const accountsForFrom = availableAccounts.filter(
-    (account) => account.id !== accountFromId,
+    (account) => account.id !== draft.fromAccountId,
   );
   const accountsForTo = availableAccounts.filter(
-    (account) => account.id !== accountToId,
+    (account) => account.id !== draft.toAccountId,
   );
 
-  function selectAccountFrom(selectedAccountId: string) {
-    if (selectedAccountId === accountToId) {
-      setAccountToId(accountFromId);
+  // EVENT HANDLERS
+
+  /* Type change */
+  function handleTypeChange(nextType: TransferType) {
+    dispatch(setTransferType(nextType));
+    validation.resetValidation();
+  }
+
+  /* Selecting account from */
+
+  function handleSelectAccountFrom(selectedId: string) {
+    const shouldSwap = selectedId === draft.toAccountId;
+
+    const nextValues: TransferValidationValues = {
+      ...validationValues,
+      fromAccountId: selectedId,
+      toAccountId: shouldSwap ? draft.fromAccountId : draft.toAccountId,
+    };
+
+    dispatch(setFromAccountId(selectedId));
+
+    validation.handleChange("fromAccountId", nextValues);
+
+    if (shouldSwap) {
+      validation.handleChange("toAccountId", nextValues);
+    }
+  }
+
+  /* Selecting account to */
+
+  function handleSelectAccountTo(selectedId: string) {
+    const shouldSwap = selectedId === draft.fromAccountId;
+
+    const nextValues: TransferValidationValues = {
+      ...validationValues,
+      fromAccountId: shouldSwap ? draft.toAccountId : draft.fromAccountId,
+      toAccountId: selectedId,
+    };
+    dispatch(setToAccountId(selectedId));
+
+    validation.handleChange("toAccountId", nextValues);
+
+    if (shouldSwap) {
+      validation.handleChange("fromAccountId", nextValues);
+    }
+  }
+
+  // Swap accounts
+
+  function handleSwapAccounts() {
+    const nextValues: TransferValidationValues = {
+      ...validationValues,
+      fromAccountId: draft.toAccountId,
+      toAccountId: draft.toAccountId,
+    };
+
+    dispatch(swapTransferAccounts());
+    validation.handleChange("fromAccountId", nextValues);
+    validation.handleChange("toAccountId", nextValues);
+  }
+
+  // Recipient name
+
+  function handleRecipientNameChange(event: ChangeEvent<HTMLInputElement>) {
+    const recipientName = event.target.value;
+    dispatch(setRecipientName(recipientName));
+
+    validation.handleChange("recipientName", {
+      ...validationValues,
+      recipientName,
+    });
+  }
+
+  // Recipient IBAN
+
+  function handleRecipientIbanChange(event: ChangeEvent<HTMLInputElement>) {
+    const recipientIban = event.target.value;
+    dispatch(setRecipientIban(recipientIban));
+    validation.handleChange("recipientIban", {
+      ...validationValues,
+      recipientIban,
+    });
+  }
+
+  // Title
+
+  function handleTitleChange(event: ChangeEvent<HTMLInputElement>) {
+    const title = event.target.value;
+    dispatch(setTransferTitle(title));
+    validation.handleChange("title", { ...validationValues, title });
+  }
+
+  // Transfer date
+
+  function handleDateChange(event: ChangeEvent<HTMLInputElement>) {
+    const date = event.target.value;
+    console.log(typeof date);
+    dispatch(setTransferDate(date));
+    validation.handleChange("date", { ...validationValues, date });
+  }
+
+  // Amount
+
+  function updateAmount(amount: string): void {
+    dispatch(setTransferAmount(amount));
+
+    validation.handleChange("amount", {
+      ...validationValues,
+      amount,
+    });
+  }
+
+  function handleAmountChange(event: ChangeEvent<HTMLInputElement>): void {
+    const amount = event.target.value;
+    updateAmount(amount);
+  }
+
+  function handleAmountBlur(): void {
+    validation.handleBlur("amount");
+  }
+
+  function handleQuickAmount(amount: number): void {
+    updateAmount(String(amount));
+  }
+
+  //  Handle submit
+  function handleSubmitTransfer(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!validation.validateForm()) {
+      return;
     }
 
-    setAccountFromId(selectedAccountId);
-  }
-
-  function selectAccountTo(selectedAccountId: string) {
-    if (selectedAccountId === accountFromId) {
-      setAccountFromId(accountToId);
-    }
-
-    setAccountToId(selectedAccountId);
-  }
-
-  function handleSubmitTransfer() {
-    console.log("Submit transfer");
-  }
-
-  function handleReplaceAccounts() {
-    setAccountFromId(accountToId);
-    setAccountToId(accountFromId);
+    navigate("/app/transfer/confirmation");
   }
 
   const isLoading = isAccountsLoading || isUserMeLoading;
@@ -186,9 +337,9 @@ export function TransferForm() {
 
       <SegmentedControls
         ariaLabel="Transfer type"
-        value={transferType}
+        value={draft.type}
         options={transferTypeOptions}
-        onChange={setTransferType}
+        onChange={handleTypeChange}
       />
 
       {isLoading && <div className="operations-spinner"></div>}
@@ -197,26 +348,31 @@ export function TransferForm() {
 
       {isUserMeError && <div role="alert">Could not load user data.</div>}
 
-      <form className="operation-form" action="">
+      <form className="operation-form" onSubmit={handleSubmitTransfer}>
         <div className="form-group">
+          {/* Account from input */}
+
           <div className="input-field">
             <span className="label">From account</span>
             <AccountDropdown
               accounts={accountsForFrom}
               selectedAccount={accountFrom}
-              onSelect={selectAccountFrom}
+              onSelect={handleSelectAccountFrom}
               locale={locale}
               currency={currency}
             />
-
-            <span className="error-msg"></span>
+            <span className="error-msg">
+              {validation.getVisibleError("fromAccountId")}
+            </span>
           </div>
 
+          {/* Swap account button */}
           <div className="direction">
             <button
               className="btn-swap"
               type="button"
-              onClick={handleReplaceAccounts}
+              onClick={handleSwapAccounts}
+              aria-label="Swap accounts"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -240,26 +396,33 @@ export function TransferForm() {
           <div className="transfer-recipient">
             <div
               className={`transfer-recipient-option${
-                transferType === "internal" ? "" : " hidden"
+                draft.type === "internal" ? "" : " hidden"
               }`}
             >
+              {/* Account to dropdown */}
+
               <div className="input-field">
-                <span className="label"> To account </span>
+                <span className="label">To account</span>
                 <AccountDropdown
                   accounts={accountsForTo}
                   selectedAccount={accountTo}
-                  onSelect={selectAccountTo}
+                  onSelect={handleSelectAccountTo}
                   locale={locale}
                   currency={currency}
                 />
-                <span className="error-msg"></span>
+                <span className="error-msg" role="alert">
+                  {validation.getVisibleError("toAccountId")}
+                </span>
               </div>
             </div>
+
             <div
               className={`transfer-recipient-option${
-                transferType === "external" ? "" : " hidden"
+                draft.type === "external" ? "" : " hidden"
               }`}
             >
+              {/* Recipient name input */}
+
               <div className="input-field">
                 <label className="label" htmlFor="external-recipient-name">
                   Recipient name
@@ -272,6 +435,12 @@ export function TransferForm() {
                     type="text"
                     name="recipient-name"
                     autoComplete="name"
+                    value={draft.recipient.name}
+                    onChange={handleRecipientNameChange}
+                    onBlur={() => validation.handleBlur("recipientName")}
+                    aria-invalid={Boolean(
+                      validation.getVisibleError("recipientName"),
+                    )}
                   />
 
                   <button
@@ -296,82 +465,74 @@ export function TransferForm() {
                   </button>
                 </div>
 
-                <span className="error-msg"></span>
+                <p id="external-recipient-name-error" className="error-text">
+                  {validation.getVisibleError("recipientName")}
+                </p>
               </div>
+
+              {/* Iban input */}
 
               <InputField
-                id="register-middle-name"
-                label="Middle name (optional)"
-                name="middleName"
+                id="iban"
+                label="Account number (IBAN)"
+                name="iban"
                 type="text"
-                value={values.middleName ?? ""}
-                onChange={(event) =>
-                  handleChange("middleName", event.target.value)
-                }
-                onBlur={() => handleBlur("middleName")}
-                error={getVisibleError("middleName")}
-                autoComplete="additional-name"
+                value={draft.recipient.iban}
+                onChange={handleRecipientIbanChange}
+                onBlur={() => validation.handleBlur("recipientIban")}
+                error={validation.getVisibleError("recipientIban")}
+                autoComplete="off"
                 maxLength={100}
+                placeholder="PL00 0000 0000 0000 0000 0000"
               />
-              <div className="input-field">
-                <label className="label" htmlFor="iban">
-                  Account number (IBAN)
-                </label>
-
-                <input
-                  className="input"
-                  id="iban"
-                  type="text"
-                  name="iban"
-                  autoComplete="off"
-                  placeholder="PL00 0000 0000 0000 0000 0000"
-                />
-
-                <span className="error-msg"></span>
-              </div>
             </div>
           </div>
         </div>
         <div className="form-group">
-          <div className="input-field">
-            <label className="label" htmlFor="transfer-title">
-              Title
-            </label>
-
-            <input
-              className="input"
-              id="transfer-title"
-              type="text"
-              name="transfer-title"
-            />
-            <span className="error-msg" role="alert"></span>
-          </div>
+          <InputField
+            id="transfer-title"
+            label="Title"
+            name="transfer-title"
+            type="text"
+            value={draft.title}
+            onChange={handleTitleChange}
+            onBlur={() => validation.handleBlur("title")}
+            error={validation.getVisibleError("title")}
+            autoComplete="title"
+            maxLength={100}
+          />
         </div>
 
-        <AmountField />
+        <AmountField
+          value={draft.amount}
+          currency={currency}
+          locale={locale}
+          availableFunds={accountFrom?.balance ?? 0}
+          error={validation.getVisibleError("amount")}
+          onChange={handleAmountChange}
+          onBlur={handleAmountBlur}
+          onQuickAmount={handleQuickAmount}
+        />
 
         <div className="form-group">
-          <div className="input-field">
-            <label className="label" htmlFor="transfer-date">
-              Transfer date
-            </label>
+          {/* Date input */}
 
-            <input
-              id="transfer-date"
-              type="date"
-              name="transfer-date"
-              className="input"
-              required
-            />
-            <span className="error-msg" role="alert"></span>
-          </div>
+          <InputField
+            id="transfer-date"
+            label="Transfer date"
+            name="transfer-date"
+            type="date"
+            value={draft.date}
+            onChange={handleDateChange}
+            onBlur={() => validation.handleBlur("date")}
+            error={validation.getVisibleError("date")}
+          />
         </div>
+
+        {/* Action buttons */}
+
         <div className="form-actions">
-          <button
-            type="submit"
-            className="operation-btn operation-btn--next"
-            onClick={handleSubmitTransfer}
-          >
+          <button type="submit" className="operation-btn operation-btn--next">
             <span>Submit</span>
             <svg
               xmlns="http://www.w3.org/2000/svg"

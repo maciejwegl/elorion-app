@@ -1,7 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 export type TransferType = "internal" | "external";
-export type TransferStep = "form" | "confirmation" | "result";
 
 export interface TransferDraft {
   type: TransferType;
@@ -19,13 +18,10 @@ export interface TransferDraft {
 }
 
 export interface TransferState {
-  step: TransferStep;
   draft: TransferDraft;
 }
 
 export const initialState: TransferState = {
-  step: "form",
-
   draft: {
     type: "external",
     fromAccountId: null,
@@ -45,10 +41,6 @@ const transferSlice = createSlice({
   initialState,
 
   reducers: {
-    setTransferStep(state, action: PayloadAction<TransferStep>) {
-      state.step = action.payload;
-    },
-
     setTransferType(state, action: PayloadAction<TransferType>) {
       state.draft.type = action.payload;
     },
@@ -106,7 +98,6 @@ const transferSlice = createSlice({
 });
 
 export const {
-  setTransferStep,
   setTransferType,
   setFromAccountId,
   setToAccountId,

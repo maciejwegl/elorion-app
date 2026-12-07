@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 export type FormErrors<T> = Partial<Record<keyof T, string>>;
 
 type FormValidator<T> = (values: T) => FormErrors<T>;
@@ -9,7 +11,7 @@ type UseFormValidationOptions<T> = {
   validate: FormValidator<T>;
 };
 
-export function UseFormValidation<T extends object>({
+export function useFormValidation<T extends object>({
   values,
   validate,
 }: UseFormValidationOptions<T>) {

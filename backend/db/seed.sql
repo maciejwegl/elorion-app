@@ -4,7 +4,7 @@
 --   numer klienta: 48271936
 --   hasło:         Elorion!Test#2026   (Argon2id)
 --   telefon OTP:   +48 607 234 455     (SMS przez Sendly; wymaga SENDLY_API_TOKEN i OTP_HMAC_SECRET)
-
+-- Drugi klient customer_number: 76329934, password: Elorion!Test#2026
 
 
 BEGIN;
