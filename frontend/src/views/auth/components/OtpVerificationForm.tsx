@@ -24,11 +24,17 @@ export function OtpVerificationForm({
 
   const isBusy = isVerifying || isResending;
 
-  async function handleVerifyCode() {
+  function validateCode() {
     if (!/^[0-9]{6}$/.test(verificationCode)) {
       setError("The verification code must contain exactly 6 digits.");
-      return;
+      return false;
     }
+
+    return true;
+  }
+
+  async function handleVerifyCode() {
+    if (!validateCode()) return;
 
     setError(undefined);
     setIsVerifying(true);
@@ -75,6 +81,9 @@ export function OtpVerificationForm({
             event.target.value.replace(/[^0-9]/g, "").slice(0, 6),
           );
           setError(undefined);
+        }}
+        onBlur={() => {
+          validateCode();
         }}
         error={error}
         aria-describedby="otp-verification-hint"

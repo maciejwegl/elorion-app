@@ -10,6 +10,10 @@
   }
 }
 
+.transfer .header-text {
+  padding-top: 4rem;
+}
+
 .operation-form {
   padding: 3rem 0;
 }
@@ -115,13 +119,17 @@
   background: var(--bg-input, var(--color-white));
   border: 1px solid var(--color-border-strong);
   border-radius: 14px;
-  padding: 1.5rem 3rem;
+  padding: 1.5rem 0.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   transition:
     border-color 0.2s,
     box-shadow 0.2s;
+
+  @media (min-width: 480px) {
+    padding: 1.5rem 2.5rem;
+  }
 }
 
 .amount-card-box:focus-within {
@@ -181,7 +189,7 @@
   padding: 0.6rem 1.2rem;
   border-radius: var(--radius-lg);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.3s ease;
   box-shadow: rgba(0, 0, 0, 0.18) 0px 2px 4px;
 }
 
@@ -277,14 +285,15 @@
   flex-shrink: 0;
 }
 
-
 /* SWAP ACCOUNTS BUTTON */
 
 .btn-swap {
   background: none;
   border: none;
   cursor: pointer;
-  transition: transform 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease;
 }
 
 .btn-swap:hover {
@@ -297,7 +306,7 @@
 .btn-swap:focus-visible {
   stroke: var(--color-brand);
 }
-
-.btn-swap.disabled:hover {
+.btn-swap:disabled {
+  opacity: 0.6;
   transform: none;
 }

@@ -19,6 +19,23 @@
   font-size: var(--fs-small);
 }
 
+.otp-verification .input {
+  font-size: 18px;
+  padding: 1rem;
+  border: 1px solid var(--color-accent-green);
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 1px 5px rgba(1, 1, 1, 0.2);
+
+  @media (min-width: 490px) {
+    font-size: var(--fs-body);
+  }
+}
+
+.otp-verification .input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+  outline-color: var(--color-danger);
+}
+
 .otp-verification .error-text {
   color: var(--color-danger);
   font-size: var(--fs-small);
@@ -41,7 +58,18 @@
   color: var(--text-card-primary);
 }
 
+.otp-verification__resend:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
 .otp-verification__resend:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.otp-verification .form-actions {
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 3rem 0;
 }

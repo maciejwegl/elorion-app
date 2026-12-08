@@ -29,7 +29,9 @@ import {
   swapTransferAccounts,
 } from "../../../../../features/operations/transfer/transferSlice";
 import { AmountField } from "../components/AmountField";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { FormProgress } from "../../../../../components/shared/form-progress/FormProgress";
+import { useResetTransfer } from "../../../../../hooks/useTransfer";
 
 const transferTypeOptions: SegmentedControlOption<TransferType>[] = [
   {
@@ -111,7 +113,6 @@ export function TransferForm() {
 
   const availableAccounts = useMemo(() => accounts ?? [], [accounts]);
   const locale = userMe?.locale ?? "pl-PL";
-  const currency = userMe?.currency ?? "PLN";
 
   const dispatch = useAppDispatch();
   const draft = useAppSelector((state) => state.operations.transfer.draft);
@@ -153,6 +154,7 @@ export function TransferForm() {
   const accountTo =
     availableAccounts.find((account) => account.id === draft.toAccountId) ??
     null;
+  const currency = accountFrom?.currency ?? userMe?.currency ?? "PLN";
 
   /* Dropdown options */
 
@@ -185,6 +187,8 @@ export function TransferForm() {
     dispatch(setFromAccountId(selectedId));
 
     validation.handleChange("fromAccountId", nextValues);
+    validation.handleChange("amount", nextValues);
+    validation.handleChange("recipientIban", nextValues);
 
     if (shouldSwap) {
       validation.handleChange("toAccountId", nextValues);
@@ -207,6 +211,8 @@ export function TransferForm() {
 
     if (shouldSwap) {
       validation.handleChange("fromAccountId", nextValues);
+      validation.handleChange("amount", nextValues);
+      validation.handleChange("recipientIban", nextValues);
     }
   }
 
@@ -216,12 +222,13 @@ export function TransferForm() {
     const nextValues: TransferValidationValues = {
       ...validationValues,
       fromAccountId: draft.toAccountId,
-      toAccountId: draft.toAccountId,
+      toAccountId: draft.fromAccountId,
     };
 
     dispatch(swapTransferAccounts());
     validation.handleChange("fromAccountId", nextValues);
     validation.handleChange("toAccountId", nextValues);
+    validation.handleChange("amount", nextValues);
   }
 
   // Recipient name
@@ -266,7 +273,11 @@ export function TransferForm() {
 
   // Amount
 
-  function updateAmount(amount: string): void {
+  function updateAmount(value: string): void {
+    const amount = value.trim().replace(",", ".");
+
+    if (!/^(?:\d+(?:\.\d{0,2})?)?$/.test(amount)) return;
+
     dispatch(setTransferAmount(amount));
 
     validation.handleChange("amount", {
@@ -299,18 +310,26 @@ export function TransferForm() {
     navigate("/app/transfer/confirmation");
   }
 
+  const handleResetTransfer = useResetTransfer();
+
+  function handleCloseTransfer() {
+    validation.resetValidation();
+    handleResetTransfer();
+  }
+
   const isLoading = isAccountsLoading || isUserMeLoading;
 
   return (
     <div className="transfer card card-glass">
       <header className="view-header">
         <div className="heading-wrapper">
-          <h2 className="section-heading">Send money</h2>
+          <h2 className="section-heading">New transfer</h2>
 
-          <button
+          <Link
             className="btn-close"
-            type="button"
-            aria-label="Close transfer"
+            to="/app/home"
+            aria-label="Close transfer view"
+            onClick={handleCloseTransfer}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -327,9 +346,10 @@ export function TransferForm() {
               <path d="M18 6 6 18" />
               <path d="m6 6 12 12" />
             </svg>
-          </button>
+          </Link>
         </div>
 
+        <FormProgress title="" currentStep={1} totalSteps={3} />
         <p className="header-text">
           Choose where the money goes and how much to send.
         </p>
@@ -360,6 +380,7 @@ export function TransferForm() {
               onSelect={handleSelectAccountFrom}
               locale={locale}
               currency={currency}
+              useAccountCurrency
             />
             <span className="error-msg">
               {validation.getVisibleError("fromAccountId")}
@@ -373,6 +394,7 @@ export function TransferForm() {
               type="button"
               onClick={handleSwapAccounts}
               aria-label="Swap accounts"
+              disabled={draft.type !== "internal" || !accountFrom || !accountTo}
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -409,6 +431,7 @@ export function TransferForm() {
                   onSelect={handleSelectAccountTo}
                   locale={locale}
                   currency={currency}
+                  useAccountCurrency
                 />
                 <span className="error-msg" role="alert">
                   {validation.getVisibleError("toAccountId")}

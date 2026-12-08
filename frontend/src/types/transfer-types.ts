@@ -12,6 +12,7 @@ export type TransferAccount = {
   id: string;
   balance: number;
   status: string;
+  identification?: { value?: string } | null;
 };
 
 export type TransferErrors = Partial<

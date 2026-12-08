@@ -6,6 +6,10 @@ import type {
 } from "../../../../../types/transfer-types";
 import { validateIBAN } from "../../../../../utils/validateIban";
 
+function normalizeIban(value: string): string {
+  return value.replace(/\s/g, "").toUpperCase();
+}
+
 function validateAmount(value: string): string {
   const amountValue = value.trim();
 
@@ -166,5 +170,37 @@ export function validateTransfer(
     }
   }
 
+  // Sufficient funds on the sender account
+  if (
+    !errors.amount &&
+    senderAccount &&
+    Number(values.amount.replace(",", ".")) > senderAccount.balance
+  ) {
+    errors.amount = "insufficient_funds";
+  }
+
+  // External transfer to the sender's own account
+  const senderIban = senderAccount?.identification?.value;
+
+  if (
+    transferType === "external" &&
+    !errors.recipientIban &&
+    senderIban &&
+    normalizeIban(values.recipientIban) === normalizeIban(senderIban)
+  ) {
+    errors.recipientIban = "same_account";
+  }
+
   return errors;
+}
+
+export function validateTransferDraft(
+  draft: TransferDraft,
+  accounts: readonly TransferAccount[],
+): TransferErrors {
+  return validateTransfer(
+    getTransferValidationValues(draft),
+    draft.type,
+    accounts,
+  );
 }

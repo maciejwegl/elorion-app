@@ -38,6 +38,7 @@ export function AmountField({
             <input
               id="transfer-amount"
               type="text"
+              inputMode="decimal"
               className="amount-input-centered"
               placeholder={`0,00 ${currency}`}
               autoComplete="off"
