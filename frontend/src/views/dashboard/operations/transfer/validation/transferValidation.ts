@@ -6,6 +6,8 @@ import type {
 } from "../../../../../types/transfer-types";
 import { validateIBAN } from "../../../../../utils/validateIban";
 
+// HELPERS
+
 function normalizeIban(value: string): string {
   return value.replace(/\s/g, "").toUpperCase();
 }
@@ -39,7 +41,7 @@ function validateDate(value: string): string {
     return "no_date";
   }
 
-  // Oczekujemy formatu YYYY-MM-DD.
+  // Expected format: YYYY-MM-DD.
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return "invalid_date";
   }
@@ -64,6 +66,8 @@ function validateDate(value: string): string {
   return "";
 }
 
+// TRANSFER FORM VALIDATION
+
 export function getTransferValidationValues(
   draft: TransferDraft,
 ): TransferValidationValues {
@@ -78,10 +82,9 @@ export function getTransferValidationValues(
   };
 }
 
-export function validateTransfer(
+export function validateTransferForm(
   values: TransferValidationValues,
   transferType: TransferDraft["type"],
-  accounts: readonly TransferAccount[],
 ): TransferErrors {
   const errors: TransferErrors = {};
 
@@ -90,12 +93,10 @@ export function validateTransfer(
     errors.fromAccountId = "no_sender_account";
   }
 
-  // Recipient account
+  // Recipient data
   if (transferType === "internal") {
     if (!values.toAccountId) {
       errors.toAccountId = "no_recipient_account";
-    } else if (values.fromAccountId === values.toAccountId) {
-      errors.toAccountId = "same_account";
     }
   } else {
     const recipientName = values.recipientName.trim();
@@ -123,12 +124,12 @@ export function validateTransfer(
     }
   }
 
-  // Title
+  // Transfer title
   const title = values.title.trim();
 
   if (!title) {
     errors.title = "no_title";
-  } else if (title.length < 2 || title.length > 140) {
+  } else if (title.length < 2 || title.length > 100) {
     errors.title = "invalid_title";
   }
 
@@ -139,14 +140,26 @@ export function validateTransfer(
     errors.amount = amountError;
   }
 
-  // Date
+  // Transfer date
   const dateError = validateDate(values.date);
 
   if (dateError) {
     errors.date = dateError;
   }
 
-  // Sender account exists and is active
+  return errors;
+}
+
+// TRANSFER BUSINESS VALIDATION
+
+export function validateTransferBusinessRules(
+  values: TransferValidationValues,
+  transferType: TransferDraft["type"],
+  accounts: readonly TransferAccount[],
+): TransferErrors {
+  const errors: TransferErrors = {};
+
+  // Sender account
   const senderAccount = accounts.find(
     (account) => account.id === values.fromAccountId,
   );
@@ -157,8 +170,12 @@ export function validateTransfer(
     errors.fromAccountId = "sender_account_inactive";
   }
 
-  //Recipient account exists and is active
+  // Internal transfer recipient account
   if (transferType === "internal" && values.toAccountId) {
+    if (values.fromAccountId === values.toAccountId) {
+      errors.toAccountId = "same_account";
+    }
+
     const recipientAccount = accounts.find(
       (account) => account.id === values.toAccountId,
     );
@@ -170,22 +187,24 @@ export function validateTransfer(
     }
   }
 
-  // Sufficient funds on the sender account
+  // Sufficient funds
   if (
-    !errors.amount &&
     senderAccount &&
+    !errors.fromAccountId &&
+    !validateAmount(values.amount) &&
     Number(values.amount.replace(",", ".")) > senderAccount.balance
   ) {
     errors.amount = "insufficient_funds";
   }
 
-  // External transfer to the sender's own account
+  // External transfer to sender's own account
   const senderIban = senderAccount?.identification?.value;
 
   if (
     transferType === "external" &&
-    !errors.recipientIban &&
     senderIban &&
+    values.recipientIban &&
+    !validateIBAN(values.recipientIban) &&
     normalizeIban(values.recipientIban) === normalizeIban(senderIban)
   ) {
     errors.recipientIban = "same_account";
@@ -194,13 +213,18 @@ export function validateTransfer(
   return errors;
 }
 
-export function validateTransferDraft(
-  draft: TransferDraft,
-  accounts: readonly TransferAccount[],
-): TransferErrors {
-  return validateTransfer(
-    getTransferValidationValues(draft),
-    draft.type,
-    accounts,
-  );
+// OTP VALIDATION
+
+export function validateOtpCode(value: string): string {
+  const code = value.trim();
+
+  if (!code) {
+    return "no_otp_code";
+  }
+
+  if (!/^\d{6}$/.test(code)) {
+    return "invalid_otp_code";
+  }
+
+  return "";
 }

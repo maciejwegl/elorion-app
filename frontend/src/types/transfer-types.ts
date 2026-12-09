@@ -18,3 +18,36 @@ export type TransferAccount = {
 export type TransferErrors = Partial<
   Record<keyof TransferValidationValues, string>
 >;
+
+export type TransferConfirmationStatus =
+  | "pending"
+  | "otp_required"
+  | "completed"
+  | "failed";
+
+export type TransferConfirmationResponse = {
+  status: TransferConfirmationStatus;
+  transferId: string;
+  // Pozostałe dane zwracane przez backend
+};
+
+export type TransferType = "internal" | "external";
+
+export interface TransferDraft {
+  type: TransferType;
+  fromAccountId: string | null;
+  toAccountId: string | null;
+
+  recipient: {
+    name: string;
+    iban: string;
+  };
+
+  title: string;
+  amount: string;
+  date: string;
+}
+
+export interface TransferState {
+  draft: TransferDraft;
+}

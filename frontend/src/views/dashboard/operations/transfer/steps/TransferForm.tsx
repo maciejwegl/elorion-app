@@ -13,7 +13,7 @@ import { useFormValidation } from "../../../../../hooks/useFormValidation";
 
 import {
   getTransferValidationValues,
-  validateTransfer,
+  validateTransferForm,
 } from "../validation/transferValidation";
 import { useAppDispatch, useAppSelector } from "../../../../../hooks/redux";
 import type { TransferValidationValues } from "../../../../../types/transfer-types";
@@ -121,8 +121,7 @@ export function TransferForm() {
 
   const validation = useFormValidation<TransferValidationValues>({
     values: validationValues,
-    validate: (values) =>
-      validateTransfer(values, draft.type, availableAccounts),
+    validate: (values) => validateTransferForm(values, draft.type),
   });
 
   const navigate = useNavigate();

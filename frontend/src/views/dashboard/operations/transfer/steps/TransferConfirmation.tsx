@@ -1,7 +1,5 @@
 ﻿import "./transfer-confirmation.css";
 import { FormProgress } from "../../../../../components/shared/form-progress/FormProgress";
-
-import "./transfer-confirmation.css";
 import { useAppSelector } from "../../../../../hooks/redux";
 import type { Account } from "../../../../../types/products-types";
 import { useUserMe } from "../../../../../hooks/useUserMe";
@@ -9,8 +7,6 @@ import { useAccounts } from "../../../../../hooks/useAccounts";
 import { AccountRow } from "../components/AccountRow";
 import { formatCurrency } from "../../../../../utils/formatCurrency";
 import { Link, useNavigate } from "react-router-dom";
-import { useState } from "react";
-import { validateTransferDraft } from "../validation/transferValidation";
 import { useResetTransfer } from "../../../../../hooks/useTransfer";
 import { OtpVerificationForm } from "../../../../auth/components/OtpVerificationForm";
 
@@ -22,13 +18,7 @@ export type TransferSummary = {
   date: string;
 };
 
-// type TransferConfirmationProps = {
-
-// };
-
 export function TransferConfirmation() {
-  const [showOtp, setShowOtp] = useState(true);
-
   const {
     data: accounts,
     isLoading: isAccountsLoading,
@@ -58,7 +48,9 @@ export function TransferConfirmation() {
 
   const fromName = isInternal
     ? fromAccount?.name
-    : `${userMe?.firstName} ${userMe?.lastName}`;
+    : userMe?.firstName && userMe?.lastName
+      ? `${userMe.firstName} ${userMe.lastName}`
+      : undefined;
 
   const fromNumber =
     fromAccount?.identification?.type === "iban"
@@ -76,30 +68,21 @@ export function TransferConfirmation() {
   const isError = isAccountsError || isUserMeError;
   const isIncompleteData = !fromName || !fromNumber || !toName || !toNumber;
 
-  // Re-checked on entry and again on confirm (balance, status or date may change)
-  const [isRecheckFailed, setIsRecheckFailed] = useState(false);
-  const hasValidationErrors =
-    isRecheckFailed ||
-    Object.keys(validateTransferDraft(draft, availableAccounts)).length > 0;
-
   const navigate = useNavigate();
 
   function handleEdit(): void {
     navigate("/app/transfer/form");
   }
 
-  function confirmTransfer(): void {
-    const errors = validateTransferDraft(draft, availableAccounts);
+  async function confirmTransfer(): Promise<void> {
+    const response = await confirmationStatus.mutateAsync();
 
-    if (Object.keys(errors).length > 0) {
-      setIsRecheckFailed(true);
-      return;
+    if (response.status === "completed") {
+      navigate("/app/transfer/result");
     }
-
-    navigate("/app/transfer/result");
   }
 
-  const handleResetTransfer = useResetTransfer();
+  const confirmationStatus = confirmation.data?.status;
 
   async function handleVerifyTransferOtp(): Promise<void> {
     throw new Error("Transfer OTP verification is not available yet.");
@@ -108,6 +91,8 @@ export function TransferConfirmation() {
   async function handleResendTransferOtp(): Promise<void> {
     throw new Error("Transfer OTP resend is not available yet.");
   }
+
+  const handleResetTransfer = useResetTransfer();
 
   return (
     <div className="transfer-step transfer-confirmation">
@@ -120,7 +105,7 @@ export function TransferConfirmation() {
           <div className="confirmation-state" role="alert">
             Could not load account or user data.
           </div>
-        ) : isIncompleteData || hasValidationErrors ? (
+        ) : isIncompleteData ? (
           <div className="confirmation-state" role="alert">
             <p>
               Transfer details are incomplete or no longer valid. Return to the
@@ -166,14 +151,14 @@ export function TransferConfirmation() {
 
               <FormProgress title="" currentStep={2} totalSteps={3} />
 
-              {!showOtp && (
+              {confirmationStatus !== "otp_required" && (
                 <p className="header-text">
                   Please check the transfer details before confirming.
                 </p>
               )}
             </header>
 
-            {showOtp ? (
+            {confirmationStatus === "otp_required" ? (
               <>
                 <p className="header-text otp-unavailable" role="status">
                   Transfer OTP is not available yet. No SMS has been sent.
@@ -183,7 +168,6 @@ export function TransferConfirmation() {
                   description="SMS verification will be available when transfer support is connected."
                   onVerifyCode={handleVerifyTransferOtp}
                   onResendCode={handleResendTransferOtp}
-                  onBack={() => setShowOtp(false)}
                 />
               </>
             ) : (

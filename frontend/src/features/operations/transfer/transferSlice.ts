@@ -1,25 +1,8 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-
-export type TransferType = "internal" | "external";
-
-export interface TransferDraft {
-  type: TransferType;
-  fromAccountId: string | null;
-  toAccountId: string | null;
-
-  recipient: {
-    name: string;
-    iban: string;
-  };
-
-  title: string;
-  amount: string;
-  date: string;
-}
-
-export interface TransferState {
-  draft: TransferDraft;
-}
+import type {
+  TransferState,
+  TransferType,
+} from "../../../types/transfer-types";
 
 export const initialState: TransferState = {
   draft: {
