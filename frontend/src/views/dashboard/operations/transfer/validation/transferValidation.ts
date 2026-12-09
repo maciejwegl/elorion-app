@@ -1,6 +1,6 @@
-import type { TransferDraft } from "../../../../../features/operations/transfer/transferSlice";
 import type {
   TransferAccount,
+  TransferDraft,
   TransferErrors,
   TransferValidationValues,
 } from "../../../../../types/transfer-types";

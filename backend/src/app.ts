@@ -8,6 +8,7 @@ import userMeRouter from "./routes/user.routes";
 import cardsRouter from "./routes/cards.routes";
 import loansRouter from "./routes/loans.routes";
 import paymentsRouter from "./routes/payments.routes";
+import transfersRouter from "./routes/transfers.routes";
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.use("/api/payments", paymentsRouter);
 app.use("/api/accounts", accountsRouter);
 app.use("/api/cards", cardsRouter);
 app.use("/api/loans", loansRouter);
+app.use("/api/transfers", transfersRouter);
 // Error handling
 app.use(notFoundHandler);
 app.use(errorHandler);

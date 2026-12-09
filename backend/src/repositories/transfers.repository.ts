@@ -1,5 +1,10 @@
 import { mockBanksPool } from "../config/mockBanksDatabase";
-import { BankAccountRow } from "../types/transfer.types";
+import {
+  BankAccountRow,
+  TransferRequest,
+  TransferType,
+} from "../types/transfer.types";
+import { pool } from "../config/database";
 
 export async function findBankAccountByIban(
   iban: string,
@@ -18,4 +23,42 @@ export async function findBankAccountByIban(
     [iban],
   );
   return result.rows[0] ?? null;
+}
+
+type PendingOperationType = "EXTERNAL_TRANSFER" | "INTERNAL_TRANSFER";
+
+export interface PendingOperationRow {
+  id: string;
+  status: "PENDING_AUTHORIZATION";
+  expires_at: Date;
+  created_at: Date;
+}
+
+export async function insertPendingOperation(
+  userId: string,
+  type: PendingOperationType,
+  payload: TransferRequest,
+  payloadHash: string,
+  expiresAt: Date,
+): Promise<PendingOperationRow> {
+  const result = await pool.query(
+    `
+        INSER INTO pending_operations (
+            user_id,
+            type, 
+            payload,
+            payload_hash,
+            expires_at
+        )
+        VALUES ($1, $2, $3, $4, $5)
+        RETURNING
+            id,
+            status,
+            expires_at,
+            created_at
+    `,
+    [userId, type, payload, payloadHash, expiresAt],
+  );
+
+  return result.rows[0];
 }
