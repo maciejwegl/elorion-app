@@ -50,6 +50,45 @@
     gap: 0.8rem;
   }
 }
+
+.transfer-schedule {
+  padding-top: 1rem;
+}
+
+.transfer-schedule-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+}
+
+.transfer .transfer-schedule-control {
+  width: 6.5rem;
+  flex-shrink: 0;
+  gap: 0;
+  padding: 0.25rem;
+}
+
+.transfer .transfer-schedule-control .segmented-control__button {
+  min-height: 2.75rem;
+  padding: 0;
+}
+
+.transfer-schedule-control .segmented-control__indicator {
+  top: 0.25rem;
+  height: calc(100% - 0.5rem);
+}
+
+.transfer-schedule-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .icon-wrapper {
   --width: 2.2rem;
   background: transparent;

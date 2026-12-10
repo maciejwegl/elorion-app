@@ -56,7 +56,7 @@ export async function sendOtpSms(phone: string, code: string): Promise<string> {
     throw new Error("Invalid OTP code.");
   }
 
-  const message = `Elorion: kod logowania ${code}. Nie udostępniaj go nikomu.`;
+  const message = `Elorion: kod autoryzacji ${code}. Nie udostępniaj go nikomu.`;
 
   return sendSms({ to: normalizedPhone, body: message });
 }

@@ -3,6 +3,7 @@ import type {
   TransferState,
   TransferType,
 } from "../../../types/transfer-types";
+import { getTodayString } from "../../../utils/dateUtils";
 
 export const initialState: TransferState = {
   draft: {
@@ -15,7 +16,7 @@ export const initialState: TransferState = {
     },
     title: "",
     amount: "",
-    date: "",
+    date: getTodayString(),
   },
 };
 

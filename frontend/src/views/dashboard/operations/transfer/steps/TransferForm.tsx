@@ -1,4 +1,10 @@
-import { useEffect, useMemo, type ChangeEvent, type SubmitEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type ChangeEvent,
+  type SubmitEvent,
+} from "react";
 import { SegmentedControls } from "../../../../../components/shared/segmented-controls/SegmentedControls";
 import type {
   SegmentedControlOption,
@@ -32,6 +38,12 @@ import { AmountField } from "../components/AmountField";
 import { Link, useNavigate } from "react-router-dom";
 import { FormProgress } from "../../../../../components/shared/form-progress/FormProgress";
 import { useResetTransfer } from "../../../../../hooks/useTransfer";
+import { getTodayString } from "../../../../../utils/dateUtils";
+
+const scheduledOptions: SegmentedControlOption<"0" | "1">[] = [
+  { value: "0", content: <span className="transfer-schedule-label">No</span> },
+  { value: "1", content: <span className="transfer-schedule-label">Yes</span> },
+];
 
 const transferTypeOptions: SegmentedControlOption<TransferType>[] = [
   {
@@ -116,6 +128,9 @@ export function TransferForm() {
 
   const dispatch = useAppDispatch();
   const draft = useAppSelector((state) => state.operations.transfer.draft);
+  const [isScheduled, setIsScheduled] = useState(
+    () => draft.date !== getTodayString(),
+  );
 
   const validationValues = getTransferValidationValues(draft);
 
@@ -263,9 +278,19 @@ export function TransferForm() {
 
   // Transfer date
 
+  function handleScheduledChange(value: "0" | "1") {
+    const scheduled = value === "1";
+    setIsScheduled(scheduled);
+
+    if (!scheduled) {
+      const date = getTodayString();
+      dispatch(setTransferDate(date));
+      validation.handleChange("date", { ...validationValues, date });
+    }
+  }
+
   function handleDateChange(event: ChangeEvent<HTMLInputElement>) {
     const date = event.target.value;
-    console.log(typeof date);
     dispatch(setTransferDate(date));
     validation.handleChange("date", { ...validationValues, date });
   }
@@ -536,19 +561,31 @@ export function TransferForm() {
           onQuickAmount={handleQuickAmount}
         />
 
-        <div className="form-group">
-          {/* Date input */}
-
-          <InputField
-            id="transfer-date"
-            label="Transfer date"
-            name="transfer-date"
-            type="date"
-            value={draft.date}
-            onChange={handleDateChange}
-            onBlur={() => validation.handleBlur("date")}
-            error={validation.getVisibleError("date")}
-          />
+        <div className="transfer-schedule">
+          <div className="transfer-schedule-header">
+            <span>Future transfer date?</span>
+            <SegmentedControls
+              value={isScheduled ? "1" : "0"}
+              options={scheduledOptions}
+              onChange={handleScheduledChange}
+              ariaLabel="Future transfer date?"
+              className="transfer-schedule-control"
+            />
+          </div>
+          {isScheduled && (
+            <div className="form-group">
+              <InputField
+                id="transfer-date"
+                label=""
+                name="transfer-date"
+                type="date"
+                value={draft.date}
+                onChange={handleDateChange}
+                onBlur={() => validation.handleBlur("date")}
+                error={validation.getVisibleError("date")}
+              />
+            </div>
+          )}
         </div>
 
         {/* Action buttons */}

@@ -1,10 +1,15 @@
 import { createHash } from "node:crypto";
 import {
   findBankAccountByIban,
+  findPendingOperationById,
   insertPendingOperation,
+  markExpiredPendingOperation,
+  schedulePendingOperation,
 } from "../repositories/transfers.repository";
 import {
   PendingOperationType,
+  PreparedTransfer,
+  TransferConfirmationResponse,
   TransferRequest,
   TransferResponse,
 } from "../types/transfer.types";
@@ -13,6 +18,12 @@ import { HttpError } from "../middleware/error.middleware";
 import { getAccountsByUserId } from "./accounts.service";
 import { getToday, isValidDate } from "../utils/dateUtils";
 import { validateIBAN } from "../utils/validateIban";
+import { createOtpChallenge } from "./otp.service";
+import { sendOtpSms } from "./sms.service";
+import { pool } from "../config/database";
+import { CurrencyQuote } from "../types/currency.types";
+import { createCurrencyQuote } from "./currency.service";
+import { getUserMeService } from "./user.service";
 
 export type RecipientVerificationStatus = "MATCH" | "CLOSE_MATCH" | "REJECTED";
 
@@ -21,6 +32,7 @@ export type RecipientVerificationResult = {
 };
 
 const PENDING_OPERATION_TTL_MINUTES = 10;
+const OTP_DURATION_MS = 5 * 60 * 1000;
 
 // Holder name normalization
 
@@ -36,7 +48,7 @@ function normalizeIban(iban: string): string {
 
 // Create transfer payload hash
 
-function createTransferPayloadHash(transfer: TransferRequest): string {
+function createTransferPayloadHash(transfer: PreparedTransfer): string {
   const payload = JSON.stringify(transfer);
 
   return createHash("sha256").update(payload).digest("hex");
@@ -203,20 +215,16 @@ export async function prepareTransfer(
   userId: string,
   transfer: TransferRequest,
 ): Promise<TransferResponse> {
-  // Validate request data
   const normalizedTransfer = validateTransferData(transfer);
-
-  // Get user's accounts
   const accounts = await getAccountsByUserId(userId);
-
-  // Find and validate source account
   const sourceAccount = findOwnedAcount(
     accounts,
     normalizedTransfer.fromAccountId,
   );
 
+  let sender: PreparedTransfer["sender"];
+  let recipient: PreparedTransfer["recipient"];
   let targetAccount: Account | null = null;
-  // Target account verification for internal transfer
 
   if (normalizedTransfer.type === "internal") {
     targetAccount = findOwnedAcount(accounts, normalizedTransfer.toAccountId);
@@ -224,10 +232,17 @@ export async function prepareTransfer(
     if (sourceAccount.id === targetAccount.id) {
       throw new HttpError(400, "Source and target accounts must be different.");
     }
-  }
 
-  // 6. Validate external recipient.
-  if (normalizedTransfer.type === "external") {
+    sender = {
+      name: sourceAccount.name,
+      accountNumber: sourceAccount.identification.value,
+    };
+
+    recipient = {
+      name: targetAccount.name,
+      accountNumber: targetAccount.identification.value,
+    };
+  } else {
     const sourceIban = normalizeIban(sourceAccount.identification.value);
 
     if (
@@ -248,6 +263,18 @@ export async function prepareTransfer(
     if (verification.status === "REJECTED") {
       throw new HttpError(400, "Recipient details could not be verified.");
     }
+
+    const user = await getUserMeService(userId);
+
+    sender = {
+      name: `${user.firstName} ${user.lastName}`,
+      accountNumber: sourceAccount.identification.value,
+    };
+
+    recipient = {
+      name: normalizedTransfer.recipient.name,
+      accountNumber: normalizedTransfer.recipient.iban,
+    };
   }
 
   // Balance verification
@@ -268,9 +295,33 @@ export async function prepareTransfer(
       ? "EXTERNAL_TRANSFER"
       : "INTERNAL_TRANSFER";
 
+  // Prepare currency conversion if internal transfer
+  let conversion: CurrencyQuote | null = null;
+
+  if (targetAccount && sourceAccount.currency !== targetAccount.currency) {
+    conversion = await createCurrencyQuote({
+      from: sourceAccount.currency,
+      to: targetAccount.currency,
+      amount: normalizedTransfer.amount,
+    });
+  }
+
+  // Prepare confirmation data
+
+  const preparedTransfer: PreparedTransfer = {
+    type: normalizedTransfer.type,
+    sender,
+    recipient,
+    amount: normalizedTransfer.amount,
+    currency: sourceAccount.currency,
+    title: normalizedTransfer.title,
+    date: normalizedTransfer.date,
+    conversion,
+  };
+
   // Create payload hash
 
-  const payloadHash = createTransferPayloadHash(transfer);
+  const payloadHash = createTransferPayloadHash(preparedTransfer);
 
   // Set pending operation expiration date
 
@@ -278,10 +329,12 @@ export async function prepareTransfer(
     Date.now() + PENDING_OPERATION_TTL_MINUTES * 60 * 1000,
   );
 
+  // Save pending operation in database
+
   const operation = await insertPendingOperation(
     userId,
     operationType,
-    normalizedTransfer,
+    preparedTransfer,
     payloadHash,
     expiresAt,
   );
@@ -289,5 +342,93 @@ export async function prepareTransfer(
   return {
     transferId: operation.id,
     status: "PENDING",
+    preparedTransfer,
   };
+}
+
+export async function confirmTransfer(
+  transferId: string,
+  userId: string,
+): Promise<TransferConfirmationResponse> {
+  const operation = await findPendingOperationById(transferId, userId);
+
+  if (!operation) {
+    throw new HttpError(404, "Transfer not found.");
+  }
+
+  if (operation.status !== "PENDING_AUTHORIZATION") {
+    throw new HttpError(409, "Transfer cannot be confirmed.");
+  }
+
+  if (operation.expires_at.getTime() <= Date.now()) {
+    await markExpiredPendingOperation(transferId, userId);
+
+    throw new HttpError(410, "Transfer authorization has expired.");
+  }
+
+  // External transfers require OTP authorization.
+  if (operation.type === "EXTERNAL_TRANSFER") {
+    const contactResult = await pool.query<{ phone: string }>(
+      `
+        SELECT phone
+        FROM user_contact
+        WHERE user_id = $1
+          AND phone_verified_at IS NOT NULL
+        LIMIT 1
+      `,
+      [userId],
+    );
+
+    const phone = contactResult.rows[0]?.phone;
+
+    if (!phone) {
+      throw new HttpError(403, "No verified phone number is available.");
+    }
+
+    const challenge = await createOtpChallenge({
+      purpose: "EXTERNAL_TRANSFER",
+      userId,
+      pendingOperationId: transferId,
+      phone,
+      expiresAt: new Date(Date.now() + OTP_DURATION_MS),
+    });
+
+    await sendOtpSms(phone, challenge.code);
+
+    return {
+      transferId,
+      status: "PENDING",
+      requiresOtp: true,
+    };
+  }
+
+  // Internal transfers do not require OTP authorization.
+  export async function processAuthorizedTransfer(
+    transferId: string,
+    userId: string,
+    transfer: PreparedTransfer,
+  ): Promise<TransferConfirmationResponse> {
+    const today = getToday();
+
+    // Schedule transfers with a future execution date.
+    if (transfer.date > today) {
+      const scheduled = await schedulePendingOperation(
+        transferId,
+        userId,
+        transfer.date,
+      );
+
+      if (!scheduled) {
+        throw new HttpError(409, "Transfer could not be scheduled.");
+      }
+
+      return {
+        transferId,
+        status: "SCHEDULED",
+        requiresOtp: false,
+      };
+    }
+
+    return finalizeTransfer(transferId, userId);
+  }
 }
