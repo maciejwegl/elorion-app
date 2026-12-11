@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { InputField } from "../../components/InputField";
+import { InputField } from "../../../../components/shared/InputField";
 import type { PersonalInfo } from "../../../../types/register-types";
 import {
   NATIONALITY_OPTIONS,
   validatePersonalInfo,
 } from "../validation/personalInfoValidation";
+import { useFormValidation } from "../../../../hooks/useFormValidation";
 
 type PersonalInfoStepProps = {
   initialValues: PersonalInfo;
@@ -13,8 +14,7 @@ type PersonalInfoStepProps = {
   onClearServerError: () => void;
 };
 
-type PersonalInfoTouched = Partial<Record<keyof PersonalInfo, boolean>>;
-type PersonalInfoErrors = Partial<Record<keyof PersonalInfo, string>>;
+// type PersonalInfoErrors = Partial<Record<keyof PersonalInfo, string>>;
 
 export function PersonalInfoStep({
   initialValues,
@@ -23,16 +23,11 @@ export function PersonalInfoStep({
   onClearServerError,
 }: PersonalInfoStepProps) {
   const [values, setValues] = useState<PersonalInfo>(initialValues);
-  const [errors, setErrors] = useState<PersonalInfoErrors>({});
-  const [touched, setTouched] = useState<PersonalInfoTouched>({});
-  const [triedToContinue, setTriedToContinue] = useState(false);
 
-  function getVisibleError(field: keyof PersonalInfo): string | undefined {
-    if (field === "nationalIdNumber" && serverError) {
-      return serverError;
-    }
-    return touched[field] || triedToContinue ? errors[field] : undefined;
-  }
+  const validation = useFormValidation<PersonalInfo>({
+    values,
+    validate: validatePersonalInfo,
+  });
 
   function handleChange(field: keyof PersonalInfo, value: string): void {
     const nextValues = { ...values, [field]: value };
@@ -42,31 +37,20 @@ export function PersonalInfoStep({
       onClearServerError();
     }
 
-    if (touched[field] || triedToContinue) {
-      setErrors(validatePersonalInfo(nextValues));
-    }
-  }
-
-  function handleBlur(field: keyof PersonalInfo): void {
-    setTouched((prev) => ({ ...prev, [field]: true }));
-    setErrors(validatePersonalInfo(values));
+    validation.handleChange(field, nextValues);
   }
 
   function handleNext(): void {
-    const nextErrors = validatePersonalInfo(values);
-    setErrors(nextErrors);
-    setTriedToContinue(true);
-
-    if (Object.keys(nextErrors).some(Boolean)) {
+    if (!validation.validateForm(values)) {
       return;
     }
 
     onNext(values);
   }
 
-  const nationalityError = getVisibleError("nationality");
-  const nationalIdTypeError = getVisibleError("nationalIdType");
-  const documentTypeError = getVisibleError("documentType");
+  const nationalityError = validation.getVisibleError("nationality");
+  const nationalIdTypeError = validation.getVisibleError("nationalIdType");
+  const documentTypeError = validation.getVisibleError("documentType");
 
   return (
     <div className="register-step" data-registration-step="1">
@@ -78,8 +62,8 @@ export function PersonalInfoStep({
           type="text"
           value={values.firstName}
           onChange={(event) => handleChange("firstName", event.target.value)}
-          onBlur={() => handleBlur("firstName")}
-          error={getVisibleError("firstName")}
+          onBlur={() => validation.handleBlur("firstName")}
+          error={validation.getVisibleError("firstName")}
           autoComplete="given-name"
           minLength={2}
           maxLength={50}
@@ -93,8 +77,8 @@ export function PersonalInfoStep({
           type="text"
           value={values.middleName ?? ""}
           onChange={(event) => handleChange("middleName", event.target.value)}
-          onBlur={() => handleBlur("middleName")}
-          error={getVisibleError("middleName")}
+          onBlur={() => validation.handleBlur("middleName")}
+          error={validation.getVisibleError("middleName")}
           autoComplete="additional-name"
           maxLength={100}
         />
@@ -108,8 +92,8 @@ export function PersonalInfoStep({
           type="text"
           value={values.lastName}
           onChange={(event) => handleChange("lastName", event.target.value)}
-          onBlur={() => handleBlur("lastName")}
-          error={getVisibleError("lastName")}
+          onBlur={() => validation.handleBlur("lastName")}
+          error={validation.getVisibleError("lastName")}
           autoComplete="family-name"
           minLength={2}
           maxLength={80}
@@ -123,8 +107,8 @@ export function PersonalInfoStep({
           type="date"
           value={values.dateOfBirth}
           onChange={(event) => handleChange("dateOfBirth", event.target.value)}
-          onBlur={() => handleBlur("dateOfBirth")}
-          error={getVisibleError("dateOfBirth")}
+          onBlur={() => validation.handleBlur("dateOfBirth")}
+          error={validation.getVisibleError("dateOfBirth")}
           autoComplete="bday"
           required
         />
@@ -144,7 +128,7 @@ export function PersonalInfoStep({
               onChange={(event) =>
                 handleChange("nationality", event.target.value)
               }
-              onBlur={() => handleBlur("nationality")}
+              onBlur={() => validation.handleBlur("nationality")}
               aria-invalid={Boolean(nationalityError)}
               aria-describedby={
                 nationalityError ? "register-nationality-error" : undefined
@@ -200,7 +184,7 @@ export function PersonalInfoStep({
               onChange={(event) =>
                 handleChange("nationalIdType", event.target.value)
               }
-              onBlur={() => handleBlur("nationalIdType")}
+              onBlur={() => validation.handleBlur("nationalIdType")}
               aria-invalid={Boolean(nationalIdTypeError)}
               aria-describedby={
                 nationalIdTypeError
@@ -250,8 +234,8 @@ export function PersonalInfoStep({
           onChange={(event) =>
             handleChange("nationalIdNumber", event.target.value)
           }
-          onBlur={() => handleBlur("nationalIdNumber")}
-          error={getVisibleError("nationalIdNumber")}
+          onBlur={() => validation.handleBlur("nationalIdNumber")}
+          error={serverError || validation.getVisibleError("nationalIdNumber")}
           autoComplete="off"
           inputMode={values.nationalIdType === "PESEL" ? "numeric" : "text"}
           maxLength={values.nationalIdType === "PESEL" ? 11 : 30}
@@ -271,7 +255,7 @@ export function PersonalInfoStep({
               onChange={(event) =>
                 handleChange("documentType", event.target.value)
               }
-              onBlur={() => handleBlur("documentType")}
+              onBlur={() => validation.handleBlur("documentType")}
               aria-invalid={Boolean(documentTypeError)}
               aria-describedby={
                 documentTypeError ? "register-document-type-error" : undefined
@@ -319,8 +303,8 @@ export function PersonalInfoStep({
           onChange={(event) =>
             handleChange("documentNumber", event.target.value)
           }
-          onBlur={() => handleBlur("documentNumber")}
-          error={getVisibleError("documentNumber")}
+          onBlur={() => validation.handleBlur("documentNumber")}
+          error={validation.getVisibleError("documentNumber")}
           autoComplete="off"
           maxLength={50}
           required
@@ -335,8 +319,8 @@ export function PersonalInfoStep({
           onChange={(event) =>
             handleChange("documentIssueDate", event.target.value)
           }
-          onBlur={() => handleBlur("documentIssueDate")}
-          error={getVisibleError("documentIssueDate")}
+          onBlur={() => validation.handleBlur("documentIssueDate")}
+          error={validation.getVisibleError("documentIssueDate")}
           required
         />
 
@@ -349,8 +333,8 @@ export function PersonalInfoStep({
           onChange={(event) =>
             handleChange("documentValidUntil", event.target.value)
           }
-          onBlur={() => handleBlur("documentValidUntil")}
-          error={getVisibleError("documentValidUntil")}
+          onBlur={() => validation.handleBlur("documentValidUntil")}
+          error={validation.getVisibleError("documentValidUntil")}
           required
         />
       </div>

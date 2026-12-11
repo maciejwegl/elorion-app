@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { InputField } from "../../components/InputField";
+import { InputField } from "../../../../components/shared/InputField";
 import type { ContactInfo } from "../../../../types/register-types";
 import {
   COUNTRY_OPTIONS,
@@ -159,7 +159,9 @@ export function ContactInfoStep({
               onBlur={() => handleBlur("country")}
               autoComplete="country"
               aria-invalid={countryError ? true : undefined}
-              aria-describedby={countryError ? "register-country-error" : undefined}
+              aria-describedby={
+                countryError ? "register-country-error" : undefined
+              }
               required
             >
               <option value="" disabled>
@@ -258,7 +260,9 @@ export function ContactInfoStep({
             }
             onBlur={() => handleBlur("privacyAccepted")}
             aria-invalid={privacyError ? true : undefined}
-            aria-describedby={privacyError ? "register-privacy-error" : undefined}
+            aria-describedby={
+              privacyError ? "register-privacy-error" : undefined
+            }
             required
           />
           <span>I acknowledge the privacy notice.</span>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { InputField } from "../../components/InputField";
+import { InputField } from "../../../../components/shared/InputField";
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,

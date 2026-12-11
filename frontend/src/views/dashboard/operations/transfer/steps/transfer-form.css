@@ -10,6 +10,10 @@
   }
 }
 
+.transfer .header-text {
+  padding-top: 4rem;
+}
+
 .operation-form {
   padding: 3rem 0;
 }
@@ -46,6 +50,45 @@
     gap: 0.8rem;
   }
 }
+
+.transfer-schedule {
+  padding-top: 1rem;
+}
+
+.transfer-schedule-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+}
+
+.transfer .transfer-schedule-control {
+  width: 6.5rem;
+  flex-shrink: 0;
+  gap: 0;
+  padding: 0.25rem;
+}
+
+.transfer .transfer-schedule-control .segmented-control__button {
+  min-height: 2.75rem;
+  padding: 0;
+}
+
+.transfer-schedule-control .segmented-control__indicator {
+  top: 0.25rem;
+  height: calc(100% - 0.5rem);
+}
+
+.transfer-schedule-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .icon-wrapper {
   --width: 2.2rem;
   background: transparent;
@@ -87,11 +130,27 @@
   transition: border-color 0.2s;
 }
 
+.transfer .input-field input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+  outline-color: var(--color-danger);
+}
+
 .transfer .input-field input:focus,
-.transfer .input-field input:focus-visible,
 .transfer .amount-card-box:focus,
 .transfer .amount-card-box:focus-visible {
-  border-color: var(--color-brand);
+  border-color: var(--color-accent-green);
+}
+
+.transfer .input-field input:focus-visible {
+  outline: 1px solid var(--color-accent-green);
+  outline-offset: -2px;
+}
+
+.transfer .error-text {
+  color: var(--color-danger);
+  font-size: var(--fs-small);
+  padding-top: 0.5rem;
+  text-align: center;
 }
 
 /* AMOUNT FIELD */
@@ -99,17 +158,25 @@
   background: var(--bg-input, var(--color-white));
   border: 1px solid var(--color-border-strong);
   border-radius: 14px;
-  padding: 1.5rem 3rem;
+  padding: 1.5rem 0.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   transition:
     border-color 0.2s,
     box-shadow 0.2s;
+
+  @media (min-width: 480px) {
+    padding: 1.5rem 2.5rem;
+  }
 }
 
 .amount-card-box:focus-within {
   border-color: var(--color-brand);
+}
+
+.transfer .amount-card-box:focus-within {
+  border-color: var(--color-accent-green);
 }
 
 .amount-input-container {
@@ -161,7 +228,7 @@
   padding: 0.6rem 1.2rem;
   border-radius: var(--radius-lg);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.3s ease;
   box-shadow: rgba(0, 0, 0, 0.18) 0px 2px 4px;
 }
 
@@ -257,14 +324,15 @@
   flex-shrink: 0;
 }
 
-
 /* SWAP ACCOUNTS BUTTON */
 
 .btn-swap {
   background: none;
   border: none;
   cursor: pointer;
-  transition: transform 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease;
 }
 
 .btn-swap:hover {
@@ -277,7 +345,7 @@
 .btn-swap:focus-visible {
   stroke: var(--color-brand);
 }
-
-.btn-swap.disabled:hover {
+.btn-swap:disabled {
+  opacity: 0.6;
   transform: none;
 }

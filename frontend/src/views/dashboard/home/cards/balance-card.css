@@ -103,7 +103,7 @@
 .account-overview .account-details .account-type {
   padding-left: calc(var(--u) * 2.3);
   border-left: 1px solid var(--color-brand);
-  color: var(--text-card-muted);
+  color: var(--color-text-light);
   font-size: calc(var(--u) * 3);
   white-space: nowrap;
 }
@@ -111,9 +111,18 @@
 .account-overview .account-details .number {
   position: relative;
   display: flex;
+  align-items: center;
   gap: calc(var(--u) * 2.3);
   font-size: calc(var(--u) * 4.1);
-  white-space: nowrap;
+}
+
+.account-overview .account-details .number .account-number {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.account-overview .account-details .number .copy-number {
+  flex-shrink: 0;
 }
 
 .account-overview .account-details .number .copy-icon {

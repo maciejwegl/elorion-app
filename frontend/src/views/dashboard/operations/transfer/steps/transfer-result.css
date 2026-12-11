@@ -103,3 +103,84 @@
 .operations-result-card .hidden {
   display: none;
 }
+
+.transfer-result {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+}
+
+.transfer-result .operations-result-card {
+  width: 100%;
+  max-width: 54rem;
+  min-height: 42rem;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 2.6rem 1.6rem;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 32px rgba(31, 60, 40, 0.12);
+
+  @media (min-width: 590px) {
+    padding: 2.6rem;
+  }
+}
+
+.transfer-result .btn-close {
+  display: grid;
+  place-items: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--radius-round);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.transfer-result__title {
+  margin: 0 5rem 1.6rem 0;
+  text-align: left;
+  color: var(--text-card-primary);
+  font-size: 2.6rem;
+  font-weight: var(--fw-semibold);
+}
+
+.transfer-result .form-progress__title {
+  color: var(--text-card-primary);
+}
+
+.transfer-result .form-progress__label {
+  color: var(--text-card-muted);
+}
+
+.transfer-result__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 0 0;
+}
+
+.transfer-result .operations-result-header {
+  padding-bottom: 0;
+}
+
+.transfer-result .operations-result-header h3 {
+  margin: 0;
+  color: var(--text-card-primary);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-semibold);
+  line-height: 1.2;
+}
+
+.transfer-result .operations-result-header p {
+  max-width: 40rem;
+  overflow-wrap: anywhere;
+}
+
+.transfer-result .operation-btn-wrapper {
+  margin: 2.5rem 0 0;
+}

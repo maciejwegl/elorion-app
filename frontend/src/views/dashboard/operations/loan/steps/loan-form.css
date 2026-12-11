@@ -77,6 +77,12 @@
   border-color: var(--color-brand);
 }
 
+.loan .input-field input:not([type="range"])[aria-invalid="true"],
+.loan .input-field select[aria-invalid="true"] {
+  border: 1px solid var(--color-danger);
+  outline-color: var(--color-danger);
+}
+
 .loan-segmented {
   margin-top: 0.5rem;
 }

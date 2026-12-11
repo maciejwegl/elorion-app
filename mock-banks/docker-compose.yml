@@ -1,0 +1,26 @@
+services:
+  mock-banks-postgres:
+    image: postgres:17-alpine
+    container_name: mock-banks-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${MOCK_BANKS_DB}
+      POSTGRES_USER: ${MOCK_BANKS_USER}
+      POSTGRES_PASSWORD: ${MOCK_BANKS_PASSWORD}
+    ports:
+      - "127.0.0.1:${MOCK_BANKS_PORT}:5432"
+
+    volumes:
+      - mock_banks_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mock_banks_data:

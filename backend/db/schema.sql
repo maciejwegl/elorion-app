@@ -473,7 +473,8 @@ CREATE TABLE exchange_rates (
 CREATE TABLE pending_operations (
   id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id        UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  type           VARCHAR(30) NOT NULL CHECK (type IN ('EXTERNAL_TRANSFER','LOAN')),
+  type           VARCHAR(30) NOT NULL CHECK (
+                 type IN ('EXTERNAL_TRANSFER', 'INTERNAL_TRANSFER', 'LOAN')),
   payload        JSONB NOT NULL,
   payload_hash   CHAR(64) NOT NULL,                   -- SHA-256 parametrów powiązanych z OTP
   status         VARCHAR(30) NOT NULL DEFAULT 'PENDING_AUTHORIZATION'
@@ -509,10 +510,85 @@ CREATE TABLE otp_challenges (
 );
 CREATE INDEX otp_challenges_user_idx ON otp_challenges (user_id, purpose, created_at DESC);
 
--- Rola elorion_app musi istnieć przed uruchomieniem schematu.
+-- =====================================================
+-- APPLICATION ROLE PERMISSIONS
+-- =====================================================
+
+-- Allow the application role to access the public schema.
 GRANT USAGE ON SCHEMA public TO elorion_app;
 
-GRANT SELECT ON accounts, transactions TO elorion_app;
-GRANT SELECT, INSERT ON user_personal, user_contact, user_settings, sessions TO elorion_app;
-GRANT INSERT ON user_profiles, user_addresses, user_consents TO elorion_app;
-GRANT SELECT, INSERT, UPDATE ON users, registration_requests, otp_challenges, trusted_devices TO elorion_app;
+
+-- -----------------------------------------------------
+-- Read access to banking and product data
+-- -----------------------------------------------------
+
+GRANT SELECT ON
+    public.accounts,
+    public.cards,
+    public.loan_installments,
+    public.loan_offer_commissions,
+    public.loan_offers,
+    public.loans,
+    public.recurring_payments,
+    public.reference_rates,
+    public.transactions
+TO elorion_app;
+
+
+-- -----------------------------------------------------
+-- Accounts
+-- -----------------------------------------------------
+
+-- The application can update only the account balance.
+GRANT UPDATE (balance)
+ON public.accounts
+TO elorion_app;
+
+
+-- -----------------------------------------------------
+-- Transactions
+-- -----------------------------------------------------
+
+GRANT INSERT
+ON public.transactions
+TO elorion_app;
+
+
+-- -----------------------------------------------------
+-- Pending operations
+-- -----------------------------------------------------
+
+-- Required for transfers and loan applications.
+GRANT SELECT, INSERT, UPDATE
+ON public.pending_operations
+TO elorion_app;
+
+
+-- -----------------------------------------------------
+-- User data
+-- -----------------------------------------------------
+
+GRANT SELECT, INSERT ON
+    public.user_personal,
+    public.user_contact,
+    public.user_settings,
+    public.sessions
+TO elorion_app;
+
+GRANT INSERT ON
+    public.user_profiles,
+    public.user_addresses,
+    public.user_consents
+TO elorion_app;
+
+
+-- -----------------------------------------------------
+-- Authentication and security
+-- -----------------------------------------------------
+
+GRANT SELECT, INSERT, UPDATE ON
+    public.users,
+    public.registration_requests,
+    public.otp_challenges,
+    public.trusted_devices
+TO elorion_app;

@@ -1,3 +1,5 @@
+const BANK_TIMEZONE = "Europe/Warsaw";
+
 type DateInput = string | number | Date;
 
 export function formatDate(
@@ -78,4 +80,13 @@ export function formatDateTimeLong(
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(date));
+}
+
+export function getTodayString(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: BANK_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
 }

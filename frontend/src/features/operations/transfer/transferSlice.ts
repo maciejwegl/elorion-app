@@ -1,0 +1,97 @@
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import type {
+  TransferState,
+  TransferType,
+} from "../../../types/transfer-types";
+import { getTodayString } from "../../../utils/dateUtils";
+
+export const initialState: TransferState = {
+  draft: {
+    type: "external",
+    fromAccountId: null,
+    toAccountId: null,
+    recipient: {
+      name: "",
+      iban: "",
+    },
+    title: "",
+    amount: "",
+    date: getTodayString(),
+  },
+};
+
+const transferSlice = createSlice({
+  name: "transfer",
+  initialState,
+
+  reducers: {
+    setTransferType(state, action: PayloadAction<TransferType>) {
+      state.draft.type = action.payload;
+    },
+
+    setFromAccountId(state, action: PayloadAction<string | null>) {
+      const selectedId = action.payload;
+
+      if (selectedId && selectedId === state.draft.toAccountId) {
+        state.draft.toAccountId = state.draft.fromAccountId;
+      }
+
+      state.draft.fromAccountId = selectedId;
+    },
+
+    setToAccountId(state, action: PayloadAction<string | null>) {
+      const selectedId = action.payload;
+
+      if (selectedId && selectedId === state.draft.fromAccountId) {
+        state.draft.fromAccountId = state.draft.toAccountId;
+      }
+
+      state.draft.toAccountId = selectedId;
+    },
+
+    setRecipientName(state, action: PayloadAction<string>) {
+      state.draft.recipient.name = action.payload;
+    },
+
+    setRecipientIban(state, action: PayloadAction<string>) {
+      state.draft.recipient.iban = action.payload;
+    },
+    setTransferTitle(state, action: PayloadAction<string>) {
+      state.draft.title = action.payload;
+    },
+
+    setTransferAmount(state, action: PayloadAction<string>) {
+      state.draft.amount = action.payload;
+    },
+
+    setTransferDate(state, action: PayloadAction<string>) {
+      state.draft.date = action.payload;
+    },
+
+    swapTransferAccounts(state) {
+      const previousFrom = state.draft.fromAccountId;
+
+      state.draft.fromAccountId = state.draft.toAccountId;
+      state.draft.toAccountId = previousFrom;
+    },
+
+    resetTransfer() {
+      return initialState;
+    },
+  },
+});
+
+export const {
+  setTransferType,
+  setFromAccountId,
+  setToAccountId,
+  setRecipientName,
+  setRecipientIban,
+  setTransferTitle,
+  setTransferAmount,
+  setTransferDate,
+  swapTransferAccounts,
+  resetTransfer,
+} = transferSlice.actions;
+
+export default transferSlice.reducer;

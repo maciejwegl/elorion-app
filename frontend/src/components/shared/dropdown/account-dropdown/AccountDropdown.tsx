@@ -10,6 +10,7 @@ export type AccountDropdownProps = {
   onSelect: (accountId: string) => void;
   locale: string;
   currency: string;
+  useAccountCurrency?: boolean;
   placeholder?: string;
   disabled?: boolean;
 };
@@ -122,6 +123,7 @@ export function AccountDropdown({
   onSelect,
   locale,
   currency,
+  useAccountCurrency = false,
   placeholder = "Select account",
   disabled = false,
 }: AccountDropdownProps) {
@@ -148,7 +150,7 @@ export function AccountDropdown({
           <AccountItem
             account={selectedAccount}
             locale={locale}
-            currency={currency}
+            currency={useAccountCurrency ? selectedAccount.currency : currency}
             withChevron
           />
         ) : (
@@ -167,7 +169,7 @@ export function AccountDropdown({
               <AccountItem
                 account={account}
                 locale={locale}
-                currency={currency}
+                currency={useAccountCurrency ? account.currency : currency}
               />
             </button>
           </li>
