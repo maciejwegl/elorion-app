@@ -51,3 +51,40 @@ export interface TransferDraft {
 export interface TransferState {
   draft: TransferDraft;
 }
+
+export type PreparedTransfer = {
+  type: TransferType;
+  sender: { name: string; accountNumber: string };
+  recipient: { name: string; accountNumber: string };
+  amount: string;
+  currency: string;
+  title: string;
+  date: string;
+  conversion: {
+    fromCurrency: string;
+    toCurrency: string;
+    sourceAmount: string;
+    targetAmount: string;
+    exchangeRate: string;
+    rateDate: string;
+    source: string;
+    isStale: boolean;
+  } | null;
+};
+
+export type PrepareTransferResponse = {
+  transferId: string;
+  status: "PENDING";
+  preparedTransfer: PreparedTransfer;
+};
+
+export type ConfirmTransferResponse = {
+  transferId: string;
+  status: "PENDING" | "SCHEDULED" | "COMPLETED";
+  requiresOtp: boolean;
+};
+
+export type VerifyTransferOtpResponse = {
+  transferId: string;
+  status: string;
+};

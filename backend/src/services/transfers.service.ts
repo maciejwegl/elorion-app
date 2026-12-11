@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import {
+  finalizeTransfer,
   findBankAccountByIban,
   findPendingOperationById,
   insertPendingOperation,
@@ -18,12 +19,17 @@ import { HttpError } from "../middleware/error.middleware";
 import { getAccountsByUserId } from "./accounts.service";
 import { getToday, isValidDate } from "../utils/dateUtils";
 import { validateIBAN } from "../utils/validateIban";
-import { createOtpChallenge } from "./otp.service";
+import {
+  createOtpChallenge,
+  verifyOtpChallenge,
+  VerifyOtpResult,
+} from "./otp.service";
 import { sendOtpSms } from "./sms.service";
 import { pool } from "../config/database";
 import { CurrencyQuote } from "../types/currency.types";
 import { createCurrencyQuote } from "./currency.service";
 import { getUserMeService } from "./user.service";
+import { findOtpChallengeById } from "../repositories/otp.repository";
 
 export type RecipientVerificationStatus = "MATCH" | "CLOSE_MATCH" | "REJECTED";
 
@@ -152,7 +158,7 @@ function validateTransferData(transfer: TransferRequest): TransferRequest {
       throw new HttpError(400, "Invalid recipient name.");
     }
 
-    const recipientIban = transfer.recipient.iban.trim();
+    const recipientIban = normalizeIban(transfer.recipient.iban);
 
     if (!recipientIban) {
       throw new HttpError(400, "Recipient IBAN is required.");
@@ -201,7 +207,7 @@ export async function verifyTransferRecipient(
 
   if (
     account.close_match_test_name !== null &&
-    normalizeHolderName(account.close_match_test_name)
+    normalizedInputName === normalizeHolderName(account.close_match_test_name)
   ) {
     return { status: "CLOSE_MATCH" };
   }
@@ -346,6 +352,37 @@ export async function prepareTransfer(
   };
 }
 
+export async function verifyTransferOtp(
+  userId: string,
+  challengeId: string,
+  code: string,
+): Promise<VerifyOtpResult | TransferConfirmationResponse> {
+  const otpResult = await verifyOtpChallenge(challengeId, code, {
+    purpose: "EXTERNAL_TRANSFER",
+    userId,
+  });
+
+  if (otpResult.status !== "VERIFIED") {
+    return otpResult;
+  }
+
+  const transferId = otpResult.pendingOperationId;
+
+  if (!transferId) {
+    throw new HttpError(409, "OTP challenge is not associated with a transfer");
+  }
+
+  const operation = await findPendingOperationById(transferId, userId);
+
+  if (!operation || operation.type !== "EXTERNAL_TRANSFER") {
+    throw new HttpError(409, "Transfer operation is not available");
+  }
+
+  return processAuthorizedTransfer(transferId, userId, operation.payload);
+}
+
+// CONFIRM TRANSFER
+
 export async function confirmTransfer(
   transferId: string,
   userId: string,
@@ -398,37 +435,44 @@ export async function confirmTransfer(
     return {
       transferId,
       status: "PENDING",
+      challengeId: challenge.challengeId,
       requiresOtp: true,
     };
   }
 
   // Internal transfers do not require OTP authorization.
-  export async function processAuthorizedTransfer(
-    transferId: string,
-    userId: string,
-    transfer: PreparedTransfer,
-  ): Promise<TransferConfirmationResponse> {
-    const today = getToday();
 
-    // Schedule transfers with a future execution date.
-    if (transfer.date > today) {
-      const scheduled = await schedulePendingOperation(
-        transferId,
-        userId,
-        transfer.date,
-      );
+  return processAuthorizedTransfer(transferId, userId, operation.payload);
+}
 
-      if (!scheduled) {
-        throw new HttpError(409, "Transfer could not be scheduled.");
-      }
+// Internal transfers do not require OTP authorization.
 
-      return {
-        transferId,
-        status: "SCHEDULED",
-        requiresOtp: false,
-      };
+export async function processAuthorizedTransfer(
+  transferId: string,
+  userId: string,
+  transfer: PreparedTransfer,
+): Promise<TransferConfirmationResponse> {
+  const today = getToday();
+
+  // Schedule transfers with a future execution date.
+  if (transfer.date > today) {
+    const scheduled = await schedulePendingOperation(
+      transferId,
+      userId,
+      transfer.date,
+    );
+
+    if (!scheduled) {
+      throw new HttpError(409, "Transfer could not be scheduled.");
     }
 
-    return finalizeTransfer(transferId, userId);
+    return {
+      transferId,
+      challengeId: null,
+      status: "SCHEDULED",
+      requiresOtp: false,
+    };
   }
+
+  return finalizeTransfer(transferId, userId);
 }

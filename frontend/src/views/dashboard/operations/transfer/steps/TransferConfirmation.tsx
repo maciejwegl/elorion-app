@@ -1,14 +1,20 @@
 ﻿import "./transfer-confirmation.css";
 import { FormProgress } from "../../../../../components/shared/form-progress/FormProgress";
-import { useAppSelector } from "../../../../../hooks/redux";
 import type { Account } from "../../../../../types/products-types";
 import { useUserMe } from "../../../../../hooks/useUserMe";
-import { useAccounts } from "../../../../../hooks/useAccounts";
 import { AccountRow } from "../components/AccountRow";
 import { formatCurrency } from "../../../../../utils/formatCurrency";
-import { Link, useNavigate } from "react-router-dom";
-import { useResetTransfer } from "../../../../../hooks/useTransfer";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  transferKeys,
+  useConfirmTransfer,
+  useResetTransfer,
+  useVerifyTransferOtp,
+} from "../../../../../hooks/useTransfer";
+import { isNonEmptyString, isRecord } from "../../../../../utils/helpers";
 import { OtpVerificationForm } from "../../../../auth/components/OtpVerificationForm";
+import type { PreparedTransfer } from "../../../../../types/transfer-types";
 
 export type TransferSummary = {
   sender: Account;
@@ -20,53 +26,30 @@ export type TransferSummary = {
 
 export function TransferConfirmation() {
   const {
-    data: accounts,
-    isLoading: isAccountsLoading,
-    isError: isAccountsError,
-  } = useAccounts();
-
-  const {
     data: userMe,
     isLoading: isUserMeLoading,
     isError: isUserMeError,
   } = useUserMe();
 
-  const draft = useAppSelector((state) => state.operations.transfer.draft);
-  const isInternal = draft.type === "internal";
-  const availableAccounts: Account[] = accounts ?? [];
-
-  // Accounts
-  const fromAccount = availableAccounts.find(
-    (acc) => acc.id === draft.fromAccountId,
-  );
-  const toAccount = availableAccounts.find(
-    (acc) => acc.id === draft?.toAccountId,
-  );
+  const routeState: unknown = useLocation().state;
+  const transferId =
+    isRecord(routeState) && isNonEmptyString(routeState.transferId)
+      ? routeState.transferId
+      : null;
+  const queryClient = useQueryClient();
+  const prepared = transferId
+    ? queryClient.getQueryData<PreparedTransfer>(
+        transferKeys.prepared(transferId),
+      )
+    : undefined;
+  const confirmation = useConfirmTransfer();
+  const verification = useVerifyTransferOtp();
 
   const locale = userMe?.locale ?? "pl-PL";
-  const currency = fromAccount?.currency ?? "PLN";
-
-  const fromName = isInternal
-    ? fromAccount?.name
-    : userMe?.firstName && userMe?.lastName
-      ? `${userMe.firstName} ${userMe.lastName}`
-      : undefined;
-
-  const fromNumber =
-    fromAccount?.identification?.type === "iban"
-      ? fromAccount?.identification?.value
-      : undefined;
-
-  const toName = isInternal ? toAccount?.name : draft?.recipient?.name;
-  const toNumber = isInternal
-    ? toAccount?.identification?.type === "iban"
-      ? toAccount?.identification?.value
-      : undefined
-    : draft.recipient.iban;
-
-  const isLoading = isAccountsLoading || isUserMeLoading;
-  const isError = isAccountsError || isUserMeError;
-  const isIncompleteData = !fromName || !fromNumber || !toName || !toNumber;
+  const requiresOtp = confirmation.data?.requiresOtp === true;
+  const isScheduled =
+    (!requiresOtp && confirmation.data?.status === "SCHEDULED") ||
+    verification.data?.status === "SCHEDULED";
 
   const navigate = useNavigate();
 
@@ -74,22 +57,32 @@ export function TransferConfirmation() {
     navigate("/app/transfer/form");
   }
 
-  async function confirmTransfer(): Promise<void> {
-    const response = await confirmationStatus.mutateAsync();
+  function showCompletedTransfer(): void {
+    navigate("/app/transfer/result", {
+      state: { status: "success", message: "Your transfer was completed." },
+    });
+  }
 
-    if (response.status === "completed") {
-      navigate("/app/transfer/result");
+  function handleConfirmTransfer(): void {
+    if (!transferId) return;
+    confirmation.mutate(transferId, {
+      onSuccess: (response) => {
+        if (!response.requiresOtp && response.status === "COMPLETED") {
+          showCompletedTransfer();
+        }
+      },
+    });
+  }
+
+  async function handleVerifyTransferOtp(code: string): Promise<void> {
+    if (!transferId) throw new Error("Transfer ID is missing.");
+
+    const response = await verification.mutateAsync({ transferId, code });
+    if (response.status === "COMPLETED") {
+      showCompletedTransfer();
+    } else if (response.status !== "SCHEDULED") {
+      throw new Error("Transfer verification did not complete.");
     }
-  }
-
-  const confirmationStatus = confirmation.data?.status;
-
-  async function handleVerifyTransferOtp(): Promise<void> {
-    throw new Error("Transfer OTP verification is not available yet.");
-  }
-
-  async function handleResendTransferOtp(): Promise<void> {
-    throw new Error("Transfer OTP resend is not available yet.");
   }
 
   const handleResetTransfer = useResetTransfer();
@@ -97,15 +90,15 @@ export function TransferConfirmation() {
   return (
     <div className="transfer-step transfer-confirmation">
       <div className="card card-glass">
-        {isLoading ? (
+        {isUserMeLoading ? (
           <div className="confirmation-state">
             <div className="operations-spinner" />
           </div>
-        ) : isError ? (
+        ) : isUserMeError ? (
           <div className="confirmation-state" role="alert">
-            Could not load account or user data.
+            Could not load user data.
           </div>
-        ) : isIncompleteData ? (
+        ) : !prepared || !transferId ? (
           <div className="confirmation-state" role="alert">
             <p>
               Transfer details are incomplete or no longer valid. Return to the
@@ -151,25 +144,21 @@ export function TransferConfirmation() {
 
               <FormProgress title="" currentStep={2} totalSteps={3} />
 
-              {confirmationStatus !== "otp_required" && (
+              {!requiresOtp && !isScheduled && (
                 <p className="header-text">
                   Please check the transfer details before confirming.
                 </p>
               )}
             </header>
 
-            {confirmationStatus === "otp_required" ? (
-              <>
-                <p className="header-text otp-unavailable" role="status">
-                  Transfer OTP is not available yet. No SMS has been sent.
-                </p>
-                <OtpVerificationForm
-                  title="Verify transfer"
-                  description="SMS verification will be available when transfer support is connected."
-                  onVerifyCode={handleVerifyTransferOtp}
-                  onResendCode={handleResendTransferOtp}
-                />
-              </>
+            {isScheduled ? (
+              <p role="status">Transfer scheduled for {prepared.date}.</p>
+            ) : requiresOtp ? (
+              <OtpVerificationForm
+                title="Verify transfer"
+                description="Enter the verification code sent by SMS."
+                onVerifyCode={handleVerifyTransferOtp}
+              />
             ) : (
               <>
                 <div className="transfer-summary">
@@ -182,8 +171,8 @@ export function TransferConfirmation() {
 
                     <div className="flow-content">
                       <AccountRow
-                        name={fromName ?? ""}
-                        accountNumber={fromNumber ?? ""}
+                        name={prepared.sender.name}
+                        accountNumber={prepared.sender.accountNumber}
                         label=""
                         variant="from"
                       />
@@ -192,16 +181,16 @@ export function TransferConfirmation() {
                         <span className="sr-only">Amount</span>
                         <span className="summary-value--amount">
                           {formatCurrency(
-                            Number(draft.amount),
+                            Number(prepared.amount),
                             locale,
-                            currency,
+                            prepared.currency,
                           )}
                         </span>
                       </div>
 
                       <AccountRow
-                        name={toName ?? ""}
-                        accountNumber={toNumber ?? ""}
+                        name={prepared.recipient.name}
+                        accountNumber={prepared.recipient.accountNumber}
                         label=""
                         variant="to"
                       />
@@ -212,24 +201,35 @@ export function TransferConfirmation() {
                     <div className="summary-row">
                       <span className="transfer-summary-label">Title</span>
                       <span className="transfer-summary-value">
-                        {draft.title}
+                        {prepared.title}
                       </span>
                     </div>
 
                     <div className="summary-row">
                       <span className="transfer-summary-label">Date</span>
                       <span className="transfer-summary-value">
-                        {draft.date}
+                        {prepared.date}
                       </span>
                     </div>
                   </div>
                 </div>
 
+                {confirmation.isError && (
+                  <p className="error-text" role="alert">
+                    {confirmation.error.message}
+                  </p>
+                )}
+                {confirmation.data?.status === "PENDING" && !requiresOtp && (
+                  <p className="error-text" role="alert">
+                    Transfer confirmation returned an unexpected status.
+                  </p>
+                )}
                 <div className="transfer-confirmation-actions">
                   <button
                     type="button"
                     className="operation-btn operation-btn--back"
                     onClick={handleEdit}
+                    disabled={confirmation.isPending}
                   >
                     Edit
                   </button>
@@ -237,7 +237,8 @@ export function TransferConfirmation() {
                   <button
                     type="button"
                     className="operation-btn operation-btn--next"
-                    onClick={confirmTransfer}
+                    onClick={handleConfirmTransfer}
+                    disabled={confirmation.isPending}
                   >
                     Confirm transfer
                   </button>

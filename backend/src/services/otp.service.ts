@@ -15,7 +15,12 @@ type OtpChallengeContext =
       registrationId: string;
     }
   | {
-      purpose: "EXTERNAL_TRANSFER" | "LOAN";
+      purpose: "EXTERNAL_TRANSFER";
+      userId: string;
+      pendingOperationId?: string;
+    }
+  | {
+      purpose: "LOAN";
       userId: string;
       pendingOperationId: string;
     }
@@ -25,13 +30,13 @@ type OtpChallengeContext =
         | "PASSWORD_CHANGE"
         | "SECURITY_CHANGE"
         | "PHONE_CHANGE";
-
       userId: string;
     };
 
 export type VerifyOtpResult =
   | {
       status: "VERIFIED";
+      pendingOperationId?: string;
     }
   | {
       status: "INVALID_CODE";
@@ -61,7 +66,7 @@ export type CreateOtpChallenge = {
   expiresAt: Date;
 };
 
-export function matchesOtpContext(
+function matchesOtpContext(
   challenge: OtpChallengeRow,
   context: OtpChallengeContext,
 ): boolean {
@@ -73,7 +78,10 @@ export function matchesOtpContext(
     return challenge.registrationId === context.registrationId;
   }
 
-  if ("pendingOperationId" in context) {
+  if (
+    "pendingOperationId" in context &&
+    context.pendingOperationId !== undefined
+  ) {
     return (
       challenge.userId === context.userId &&
       challenge.pendingOperationId === context.pendingOperationId
@@ -235,5 +243,8 @@ export async function verifyOtpChallenge(
   }
   return {
     status: "VERIFIED",
+    ...(challenge.pendingOperationId
+      ? { pendingOperationId: challenge.pendingOperationId }
+      : {}),
   };
 }

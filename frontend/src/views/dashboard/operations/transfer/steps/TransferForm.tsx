@@ -37,7 +37,10 @@ import {
 import { AmountField } from "../components/AmountField";
 import { Link, useNavigate } from "react-router-dom";
 import { FormProgress } from "../../../../../components/shared/form-progress/FormProgress";
-import { useResetTransfer } from "../../../../../hooks/useTransfer";
+import {
+  usePrepareTransfer,
+  useResetTransfer,
+} from "../../../../../hooks/useTransfer";
 import { getTodayString } from "../../../../../utils/dateUtils";
 
 const scheduledOptions: SegmentedControlOption<"0" | "1">[] = [
@@ -140,6 +143,7 @@ export function TransferForm() {
   });
 
   const navigate = useNavigate();
+  const preparation = usePrepareTransfer();
 
   // Initialize deafult accounts
 
@@ -331,7 +335,13 @@ export function TransferForm() {
       return;
     }
 
-    navigate("/app/transfer/confirmation");
+    preparation.mutate(draft, {
+      onSuccess: (response) => {
+        navigate("/app/transfer/confirmation", {
+          state: { transferId: response.transferId },
+        });
+      },
+    });
   }
 
   const handleResetTransfer = useResetTransfer();
@@ -590,8 +600,17 @@ export function TransferForm() {
 
         {/* Action buttons */}
 
+        {preparation.isError && (
+          <p className="error-text" role="alert">
+            {preparation.error.message}
+          </p>
+        )}
         <div className="form-actions">
-          <button type="submit" className="operation-btn operation-btn--next">
+          <button
+            type="submit"
+            className="operation-btn operation-btn--next"
+            disabled={preparation.isPending}
+          >
             <span>Submit</span>
             <svg
               xmlns="http://www.w3.org/2000/svg"

@@ -15,6 +15,7 @@ export type PendingOperationType = "EXTERNAL_TRANSFER" | "INTERNAL_TRANSFER";
 
 export type PendingOperationStatus =
   | "PENDING_AUTHORIZATION"
+  | "SCHEDULED"
   | "COMPLETED"
   | "REJECTED"
   | "EXPIRED";
@@ -59,6 +60,7 @@ export interface TransferResponse {
 
 export interface TransferConfirmationResponse {
   transferId: string;
+  challengeId: string | null;
   status: "PENDING" | "SCHEDULED" | "COMPLETED";
   requiresOtp: boolean;
 }
@@ -76,10 +78,33 @@ export interface PendingOperationRow {
   id: string;
   user_id: string;
   type: PendingOperationType;
-  payload: TransferRequest;
+  payload: PreparedTransfer;
   payload_hash: string;
   status: PendingOperationStatus;
   expires_at: Date;
   completed_at: Date | null;
   created_at: Date;
 }
+
+export interface FinalizeAccountRow {
+  id: string;
+  name: string;
+  identification_value: string;
+  currency: string;
+  balance: string;
+  status: string;
+}
+
+export type TransferAccountRow = {
+  id: string;
+  name: string;
+  identification_value: string;
+  currency: string;
+  balance: string;
+  status: string;
+};
+
+export type DueScheduledTransfer = {
+  id: string;
+  user_id: string;
+};
