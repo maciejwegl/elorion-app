@@ -57,6 +57,13 @@
   margin-bottom: 0;
 }
 
+.transfer-confirmation .confirmation-state[role="alert"] p {
+  margin: 0;
+  font-size: clamp(1.25rem, 3vw, 1.8rem);
+  line-height: 1.6;
+  text-align: center;
+}
+
 /* --- HEADER --- */
 
 .transfer-confirmation .view-header {

@@ -178,6 +178,10 @@
 
 .transfer-result .operations-result-header p {
   max-width: 40rem;
+  margin: 1.25rem 0 0;
+  font-size: clamp(1.25rem, 3vw, 1.8rem);
+  line-height: 1.6;
+  text-align: center;
   overflow-wrap: anywhere;
 }
 

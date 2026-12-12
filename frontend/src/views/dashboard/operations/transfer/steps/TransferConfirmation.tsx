@@ -32,20 +32,26 @@ export function TransferConfirmation() {
   } = useUserMe();
 
   const routeState: unknown = useLocation().state;
+
   const transferId =
     isRecord(routeState) && isNonEmptyString(routeState.transferId)
       ? routeState.transferId
       : null;
+
   const queryClient = useQueryClient();
+
   const prepared = transferId
     ? queryClient.getQueryData<PreparedTransfer>(
         transferKeys.prepared(transferId),
       )
     : undefined;
+
   const confirmation = useConfirmTransfer();
+
   const verification = useVerifyTransferOtp();
 
   const locale = userMe?.locale ?? "pl-PL";
+
   const requiresOtp = confirmation.data?.requiresOtp === true;
   const isScheduled =
     (!requiresOtp && confirmation.data?.status === "SCHEDULED") ||
@@ -65,6 +71,7 @@ export function TransferConfirmation() {
 
   function handleConfirmTransfer(): void {
     if (!transferId) return;
+
     confirmation.mutate(transferId, {
       onSuccess: (response) => {
         if (!response.requiresOtp && response.status === "COMPLETED") {
@@ -75,9 +82,12 @@ export function TransferConfirmation() {
   }
 
   async function handleVerifyTransferOtp(code: string): Promise<void> {
-    if (!transferId) throw new Error("Transfer ID is missing.");
+    const challengeId = confirmation.data?.challengeId;
 
-    const response = await verification.mutateAsync({ transferId, code });
+    if (!challengeId) throw new Error("OTP challenge is missing.");
+
+    const response = await verification.mutateAsync({ challengeId, code });
+
     if (response.status === "COMPLETED") {
       showCompletedTransfer();
     } else if (response.status !== "SCHEDULED") {

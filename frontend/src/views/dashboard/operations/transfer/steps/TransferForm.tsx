@@ -114,6 +114,11 @@ const transferTypeOptions: SegmentedControlOption<TransferType>[] = [
 ];
 
 export function TransferForm() {
+  const draft = useAppSelector((state) => state.operations.transfer.draft);
+  const [isScheduled, setIsScheduled] = useState(
+    () => draft.date !== getTodayString(),
+  );
+
   const {
     data: accounts,
     isLoading: isAccountsLoading,
@@ -130,10 +135,6 @@ export function TransferForm() {
   const locale = userMe?.locale ?? "pl-PL";
 
   const dispatch = useAppDispatch();
-  const draft = useAppSelector((state) => state.operations.transfer.draft);
-  const [isScheduled, setIsScheduled] = useState(
-    () => draft.date !== getTodayString(),
-  );
 
   const validationValues = getTransferValidationValues(draft);
 
