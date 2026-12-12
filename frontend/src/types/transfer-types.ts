@@ -25,12 +25,6 @@ export type TransferConfirmationStatus =
   | "completed"
   | "failed";
 
-export type TransferConfirmationResponse = {
-  status: TransferConfirmationStatus;
-  transferId: string;
-  // Pozostałe dane zwracane przez backend
-};
-
 export type TransferType = "internal" | "external";
 
 export interface TransferDraft {
@@ -78,13 +72,20 @@ export type PrepareTransferResponse = {
   preparedTransfer: PreparedTransfer;
 };
 
-export type ConfirmTransferResponse = {
+export interface TransferConfirmationResponse {
   transferId: string;
+  challengeId: string | null;
   status: "PENDING" | "SCHEDULED" | "COMPLETED";
   requiresOtp: boolean;
-};
+}
 
 export type VerifyTransferOtpResponse = {
   transferId: string;
-  status: string;
+  status: "SCHEDULED" | "COMPLETED";
+};
+
+export type RecipientVerificationStatus = "MATCH" | "CLOSE_MATCH" | "REJECTED";
+
+export type RecipientVerificationResult = {
+  status: RecipientVerificationStatus;
 };

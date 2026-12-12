@@ -16,6 +16,19 @@ import { isNonEmptyString, isRecord } from "../../../../../utils/helpers";
 import { OtpVerificationForm } from "../../../../auth/components/OtpVerificationForm";
 import type { PreparedTransfer } from "../../../../../types/transfer-types";
 
+function formatAmountWithCurrencyCode(
+  amount: string,
+  locale: string,
+  currency: string,
+): string {
+  const formattedAmount = Number(amount).toLocaleString(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+  return `${formattedAmount} ${currency}`;
+}
+
 export type TransferSummary = {
   sender: Account;
   recipient: Account;
@@ -30,22 +43,31 @@ export function TransferConfirmation() {
     isLoading: isUserMeLoading,
     isError: isUserMeError,
   } = useUserMe();
-
   const routeState: unknown = useLocation().state;
+
   const transferId =
     isRecord(routeState) && isNonEmptyString(routeState.transferId)
       ? routeState.transferId
       : null;
+
   const queryClient = useQueryClient();
+
   const prepared = transferId
     ? queryClient.getQueryData<PreparedTransfer>(
         transferKeys.prepared(transferId),
       )
     : undefined;
+
   const confirmation = useConfirmTransfer();
+
   const verification = useVerifyTransferOtp();
 
   const locale = userMe?.locale ?? "pl-PL";
+  const showCurrencyConversion =
+    prepared?.type === "internal" &&
+    prepared.conversion !== null &&
+    prepared.conversion.fromCurrency !== prepared.conversion.toCurrency;
+
   const requiresOtp = confirmation.data?.requiresOtp === true;
   const isScheduled =
     (!requiresOtp && confirmation.data?.status === "SCHEDULED") ||
@@ -65,6 +87,7 @@ export function TransferConfirmation() {
 
   function handleConfirmTransfer(): void {
     if (!transferId) return;
+
     confirmation.mutate(transferId, {
       onSuccess: (response) => {
         if (!response.requiresOtp && response.status === "COMPLETED") {
@@ -72,12 +95,17 @@ export function TransferConfirmation() {
         }
       },
     });
+
+    console.log(prepared?.date);
   }
 
   async function handleVerifyTransferOtp(code: string): Promise<void> {
-    if (!transferId) throw new Error("Transfer ID is missing.");
+    const challengeId = confirmation.data?.challengeId;
 
-    const response = await verification.mutateAsync({ transferId, code });
+    if (!challengeId) throw new Error("OTP challenge is missing.");
+
+    const response = await verification.mutateAsync({ challengeId, code });
+
     if (response.status === "COMPLETED") {
       showCompletedTransfer();
     } else if (response.status !== "SCHEDULED") {
@@ -177,16 +205,81 @@ export function TransferConfirmation() {
                         variant="from"
                       />
 
-                      <div className="flow-amount">
-                        <span className="sr-only">Amount</span>
-                        <span className="summary-value--amount">
-                          {formatCurrency(
-                            Number(prepared.amount),
-                            locale,
-                            prepared.currency,
-                          )}
-                        </span>
-                      </div>
+                      {showCurrencyConversion && prepared.conversion ? (
+                        <div className="flow-amount flow-amount--fx">
+                          <div className="fx-amounts">
+                            <div className="fx-amount">
+                              <span className="transfer-summary-label">
+                                Sent
+                              </span>
+                              <span className="summary-value--amount fx-pill">
+                                {formatAmountWithCurrencyCode(
+                                  prepared.conversion.sourceAmount,
+                                  locale,
+                                  prepared.conversion.fromCurrency,
+                                )}
+                              </span>
+                            </div>
+
+                            <span className="fx-arrow" aria-hidden="true">
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              >
+                                <path d="M5 12h14" />
+                                <path d="m13 6 6 6-6 6" />
+                              </svg>
+                            </span>
+
+                            <div className="fx-amount">
+                              <span className="transfer-summary-label">
+                                Received
+                              </span>
+                              <span className="summary-value--amount fx-pill fx-pill--received">
+                                {formatAmountWithCurrencyCode(
+                                  prepared.conversion.targetAmount,
+                                  locale,
+                                  prepared.conversion.toCurrency,
+                                )}
+                              </span>
+                            </div>
+                          </div>
+
+                          <p className="fx-rate">
+                            <span className="transfer-summary-label">
+                              Exchange rate
+                            </span>
+                            <span className="fx-rate-value">
+                              1 {prepared.conversion.fromCurrency} ={" "}
+                              {Number(
+                                prepared.conversion.exchangeRate,
+                              ).toLocaleString(locale, {
+                                minimumFractionDigits: 4,
+                                maximumFractionDigits: 4,
+                              })}{" "}
+                              {prepared.conversion.toCurrency}
+                            </span>
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="flow-amount">
+                          <span className="sr-only">Amount</span>
+                          <span className="summary-value--amount">
+                            {formatCurrency(
+                              Number(prepared.amount),
+                              locale,
+                              prepared.currency,
+                            )}
+                          </span>
+                        </div>
+                      )}
 
                       <AccountRow
                         name={prepared.recipient.name}

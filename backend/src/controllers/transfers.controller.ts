@@ -112,13 +112,13 @@ export async function verifyTransferOtpControl(
       typeof body?.code !== "string" ||
       !body.code.trim()
     ) {
-      throw new HttpError(400, "IBAN and recipient name are required.");
+      throw new HttpError(400, "Challenge ID and OTP code are required.");
     }
 
     const result = await verifyTransferOtp(
+      userId,
       body.challengeId.trim(),
       body.code.trim(),
-      userId,
     );
 
     res.status(200).json(result);

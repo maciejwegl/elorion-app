@@ -73,7 +73,7 @@ export function TransactionRow({
             {formatCurrency(transaction.amount, locale, currency)}
           </span>
           <span className="transaction-time">
-            {formatHourMinute(transaction.date, locale, timezone)}
+            {formatHourMinute(transaction.operationAt, locale, timezone)}
           </span>
         </div>
       </div>

@@ -16,7 +16,7 @@ transfersRouter.post(
   confirmTransferControl,
 );
 transfersRouter.post(
-  "/:transferId/verify-otp",
+  "/verify-otp",
   authenticateSession,
   verifyTransferOtpControl,
 );

@@ -129,7 +129,7 @@ export function TransactionDetails({
             <div className="detail transaction-operation-time">
               <span className="detail-label">Operation time:</span>
               <span className="detail-value">
-                {formatHourMinute(transaction.date, locale, timezone)}
+                {formatHourMinute(transaction.operationAt, locale, timezone)}
               </span>
             </div>
 

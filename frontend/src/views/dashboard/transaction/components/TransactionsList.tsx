@@ -136,35 +136,43 @@ export function TransactionsList({
             </div>
 
             <div id="groups">
-              {Object.entries(groups).map(([date, groupTransactions]) => (
-                <section className="transaction-group" key={date}>
-                  <div className="transaction-date">
-                    {formatTransactionDate(date, locale, timezone)}
-                  </div>
+              {Object.entries(groups).map(([date, groupTransactions]) => {
+                const chronologicalTransactions = [...groupTransactions].sort(
+                  (left, right) =>
+                    right.operationAt.localeCompare(left.operationAt) ||
+                    right.id.localeCompare(left.id),
+                );
 
-                  <div className="transaction-list">
-                    {groupTransactions.map((transaction) => (
-                      <Fragment key={transaction.id}>
-                        <TransactionRow
-                          isOpenDetails={openTransactionId === transaction.id}
-                          toggleDetails={toggleDetails}
-                          transaction={transaction}
-                          locale={locale}
-                          currency={currency}
-                          timezone={timezone}
-                        />
-                        <TransactionDetails
-                          isOpenDetails={openTransactionId === transaction.id}
-                          transaction={transaction}
-                          locale={locale}
-                          currency={currency}
-                          timezone={timezone}
-                        />
-                      </Fragment>
-                    ))}
-                  </div>
-                </section>
-              ))}
+                return (
+                  <section className="transaction-group" key={date}>
+                    <div className="transaction-date">
+                      {formatTransactionDate(date, locale, timezone)}
+                    </div>
+
+                    <div className="transaction-list">
+                      {chronologicalTransactions.map((transaction) => (
+                        <Fragment key={transaction.id}>
+                          <TransactionRow
+                            isOpenDetails={openTransactionId === transaction.id}
+                            toggleDetails={toggleDetails}
+                            transaction={transaction}
+                            locale={locale}
+                            currency={currency}
+                            timezone={timezone}
+                          />
+                          <TransactionDetails
+                            isOpenDetails={openTransactionId === transaction.id}
+                            transaction={transaction}
+                            locale={locale}
+                            currency={currency}
+                            timezone={timezone}
+                          />
+                        </Fragment>
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
             </div>
 
             <div ref={observerTarget} className="transactions-load-trigger" />

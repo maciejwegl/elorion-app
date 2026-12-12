@@ -46,6 +46,7 @@ export type Transaction = {
   amount: number;
   currency: string;
   date: string;
+  operationAt: string;
 };
 
 export type TransactionRow = {
@@ -67,6 +68,7 @@ export type TransactionRow = {
   cursorAmount: string;
   currency: string;
   date: Date;
+  operationAt: Date;
   cursorDate: string;
 };
 
