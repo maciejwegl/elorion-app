@@ -116,9 +116,9 @@ export async function verifyTransferOtpControl(
     }
 
     const result = await verifyTransferOtp(
+      userId,
       body.challengeId.trim(),
       body.code.trim(),
-      userId,
     );
 
     res.status(200).json(result);

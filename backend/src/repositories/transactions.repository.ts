@@ -28,6 +28,7 @@ const transactionSelect = `
         ABS(amount)::text AS "cursorAmount",
         currency,
         date,
+        created_at AS "operationAt",
         to_char(
           date AT TIME ZONE 'UTC',
           'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'

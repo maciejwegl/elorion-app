@@ -27,6 +27,7 @@ export type Transaction = {
   amount: number;
   currency: string;
   date: string;
+  operationAt: string;
 };
 
 export type TransactionType = "all" | "income" | "expense";

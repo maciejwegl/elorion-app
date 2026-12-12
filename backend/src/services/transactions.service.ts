@@ -46,6 +46,7 @@ function mapTransaction(row: TransactionRow): Transaction {
     amount: Number(row.amount),
     currency: row.currency,
     date: row.date.toISOString(),
+    operationAt: row.operationAt.toISOString(),
   };
 }
 
