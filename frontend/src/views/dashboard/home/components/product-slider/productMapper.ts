@@ -4,31 +4,13 @@ import type {
   Card,
   ProductItem,
 } from "../../../../../types/products-types";
-import {
-  formatAccountIdentifier,
-  maskCardNumber,
-} from "../../../../../utils/accountHelpers";
+import { maskCardNumber } from "../../../../../utils/accountHelpers";
 import { formatCurrency } from "../../../../../utils/formatCurrency";
 import { formatCardDate, formatDate } from "../../../../../utils/dateUtils";
 import {
-  getAccountIcon,
   getCardVisual,
   getLoanIcon,
 } from "../../../../../utils/productVisuals";
-
-export function mapAccount(account: Account, locale: string): ProductItem {
-  return {
-    id: account.id,
-    productType: "account",
-    logo: getAccountIcon(account),
-    name: account.name,
-    secondary: formatAccountIdentifier(account),
-    badge: account.isPrimary ? "Primary" : account.currency,
-    isPrimary: account.isPrimary,
-    detailLabel: "Balance:",
-    detailValue: formatCurrency(account.balance, locale, account.currency),
-  };
-}
 
 export function mapCard(
   card: Card,

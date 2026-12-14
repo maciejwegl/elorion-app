@@ -3,15 +3,14 @@ import type {
   ProductsStatus,
 } from "../../../../../types/products-types";
 import "./product-slider.css";
-import { mapAccount, mapCard, mapLoan } from "./productMapper";
+import { mapCard, mapLoan } from "./productMapper";
 import { ProductSlide } from "./ProductSlide";
 import { AddProductButton } from "./AddProductButton";
 import { useEffect, useState } from "react";
 import { useRef } from "react";
 
-type ProductKey = "accounts" | "cards" | "loans";
+type ProductKey = "cards" | "loans";
 const PRODUCT_TABS: { key: ProductKey; label: string }[] = [
-  { key: "accounts", label: "Accounts" },
   { key: "cards", label: "Cards" },
   { key: "loans", label: "Loans" },
 ];
@@ -23,7 +22,7 @@ export function ProductSlider({
   productsData: ProductsData;
   productsStatus: ProductsStatus;
 }) {
-  const [activeProduct, setActiveProduct] = useState<ProductKey>("accounts");
+  const [activeProduct, setActiveProduct] = useState<ProductKey>("cards");
   const sliderRef = useRef<HTMLDivElement>(null);
 
   /* Click on tab */
@@ -72,9 +71,6 @@ export function ProductSlider({
   const cards = productsData?.cards ?? [];
   const loans = productsData?.loans ?? [];
 
-  const accountItems = accounts.map((acc) =>
-    mapAccount(acc, productsData?.locale),
-  );
   const cardsItems = cards.map((card) =>
     mapCard(card, accounts, productsData?.locale),
   );
@@ -97,15 +93,6 @@ export function ProductSlider({
       </nav>
 
       <div className="products-slider" ref={sliderRef}>
-        {/* Accounts */}
-        <ProductSlide
-          product="accounts"
-          className="accounts-slide"
-          items={accountItems}
-          isLoading={productsStatus.accounts.isLoading}
-          isError={productsStatus.accounts.isError}
-        />
-
         {/* Cards */}
         <ProductSlide
           product="cards"

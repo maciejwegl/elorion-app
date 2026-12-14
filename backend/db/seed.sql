@@ -1,11 +1,13 @@
--- Uruchom po schema.sql. Dane użytkownika "mk" z dataStructure.txt.
 --
--- Dane logowania testowego:
---   numer klienta: 48271936
---   hasło:         Elorion!Test#2026   (Argon2id)
---   telefon OTP:   +48 607 234 455     (SMS przez Sendly; wymaga SENDLY_API_TOKEN i OTP_HMAC_SECRET)
--- Drugi klient customer_number: 76329934, password: Elorion!Test#2026
+-- First customer test data:
+--   Customer number: 48271936
+--   Password:         Elorion!Test#2026   (Argon2id)
+--   Test phone number for OTP SMS:   +48 607 234 455     (SMS Sendly API; SENDLY_API_TOKEN & OTP_HMAC_SECRET necessary)
 
+-- Second customer test data:
+--   Customer_number: 76329934
+--   Password: Elorion!Test#2026
+--   Test phone number for OTP SMS:   +48 607 234 455
 
 BEGIN;
 
@@ -34,7 +36,7 @@ INSERT INTO user_contact (user_id, email, phone, phone_verified_at) VALUES
   ('11111111-1111-1111-1111-111111111111', 'marek.kleidman@gmail.com', '+48 607 234 455',
    '2026-10-23T19:49:40.262Z');
 
--- street zostaje taki jak w mocku (z numerem domu); building_number jest wymagany przez schemat.
+-- Keep the street as it appears in the mock (including the house number); building_number is required by the schema.
 INSERT INTO user_addresses (user_id, street, building_number, postal_code, city, region, country) VALUES
   ('11111111-1111-1111-1111-111111111111', 'ul. Marszałkowska 10', '10', '00-590',
    'Warsaw', 'Mazowieckie', 'PL');
@@ -42,7 +44,7 @@ INSERT INTO user_addresses (user_id, street, building_number, postal_code, city,
 INSERT INTO user_settings (user_id, locale, currency, timezone) VALUES
   ('11111111-1111-1111-1111-111111111111', 'pl-PL', 'PLN', 'Europe/Warsaw');
 
--- Numery kont bez spacji; spacje dodaje formatter we froncie.
+-- Account numbers are stored without spaces; the frontend formatter adds them.
 INSERT INTO accounts (id, user_id, external_id, name, product_type, identification_type,
                       identification_value, currency, balance, interest_rate, status, is_primary) VALUES
   ('aaaaaaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'primary-account',
@@ -67,8 +69,8 @@ INSERT INTO cards (id, external_id, user_id, linked_account_id, name, product_ty
    'aaaaaaaa-0000-0000-0000-000000000003', 'EuroBiznes Credit Card', 'credit-card',
    'space-blue', 'mastercard', '7316', '2028-11', 12000, 8740.50, 'ACTIVE');
 
--- Symulowana zewnętrzna usługa kart: pełne numery zaszyfrowane AES-256-GCM.
--- Klucz (CARD_DATA_KEY, 32 bajty hex) jest w backend/.env, którego nie ma w repozytorium.
+-- Simulated external card service: full card numbers encrypted with AES-256-GCM.
+-- The key (CARD_DATA_KEY, 32-byte hex) is in backend/.env, which is not included in the repository.
 INSERT INTO card_secure_data (card_id, pan_encrypted, encryption_iv, encryption_auth_tag, key_version) VALUES
   ('cccccccc-0000-0000-0000-000000000001',
    '\xe68162ca187f6d9fc758223d22426c74', '\x122c28738334a203b7e140c8',
@@ -80,7 +82,7 @@ INSERT INTO card_secure_data (card_id, pan_encrypted, encryption_iv, encryption_
 INSERT INTO reference_rates (indicator, name, value, updated_at, source) VALUES
   ('ref', 'Stopa referencyjna NBP', 3.75, '2026-03-05', 'NBP');
 
--- name i fixed_interest_margin nie występują w mocku; wartości uzupełnione na potrzeby schematu.
+-- name and fixed_interest_margin are not present in the mock; values are provided to satisfy the schema.
 INSERT INTO loan_offers (
   id, external_id, user_id, name, min_amount, max_amount, min_installments, max_installments,
   fixed_interest_rate, variable_interest_rate, variable_interest_margin, fixed_interest_margin,
@@ -117,7 +119,7 @@ INSERT INTO loans (
    'VARIABLE', 'ref', 3.75, '2026-03-05', 'Stopa referencyjna NBP', 'NBP', 3, 6.75,
    6, 25, 214.45218828637354, 10, '2026-11-10', 'ACTIVE', '2026-10-23T16:53:24.756Z');
 
--- Harmonogram Elorion Drive (Elorion Flex nie ma harmonogramu w danych źródłowych).
+-- Elorion Drive schedule (Elorion Flex has no schedule in the source data).
 INSERT INTO loan_installments (loan_id, installment_number, due_date, days, payment,
                                principal_payment, interest_payment, remaining_principal)
 SELECT 'bbbbbbbb-0000-0000-0000-000000000002'::uuid, n, d::date, days, pay, princ, intr, rem
@@ -181,7 +183,7 @@ INSERT INTO categories (id, name) VALUES
   ('government', 'Government'),
   ('other', 'Other');
 
--- account_id to external_id konta (schemat: FOREIGN KEY (user_id, account_id) -> accounts(user_id, external_id)).
+-- account_id is the account's external_id (schema: FOREIGN KEY (user_id, account_id) -> accounts(user_id, external_id)).
 INSERT INTO recurring_payments (
   id, user_id, status, title, type, sender_name, sender_account_number,
   recipient_name, recipient_account_number, account_id,
@@ -199,7 +201,7 @@ INSERT INTO recurring_payments (
    'primary-account', 'Primary PLN Account', 'account', 'housing', 'Housing',
    2800, 'PLN', 'monthly', '2026-09-20', '2026-09-20', NULL, NULL);
 
--- loan_id = NULL: w danych źródłowych product.id wypłaty wskazywał na nieistniejącą pożyczkę.
+-- loan_id = NULL: in the source data, the disbursement's product.id pointed to a non-existent loan.
 INSERT INTO transactions (
   external_id, user_id, account_id, loan_id, sender_name, sender_account_number,
   recipient_name, recipient_account_number, title, type, account_name,
@@ -216,7 +218,7 @@ INSERT INTO transactions (
    'Elorion Credit Card Account', 'a204118d-76e6-4a5e-98b2-731008cefa5e', 'Elorion Balance', 'cash-loan',
    'loan', 'Loan', 5000, 'PLN', '2026-10-23T19:49:34.220Z');
 
--- Numery kontrahentów są fikcyjne. Dane rachunku i karty pochodzą z powyższych rekordów.
+-- Counterparty numbers are fictional. Account and card data come from the records above.
 INSERT INTO transactions (
   external_id, user_id, account_id, card_id, sender_name, sender_account_number,
   recipient_name, recipient_account_number, title, type, account_name,

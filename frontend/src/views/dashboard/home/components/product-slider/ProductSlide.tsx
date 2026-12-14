@@ -3,7 +3,7 @@ import type { ProductItem } from "../../../../../types/products-types";
 import { ProductListItem } from "./ProductListItem";
 
 type ProductSlideProps = {
-  product: "accounts" | "cards" | "loans";
+  product: "cards" | "loans";
   className: string;
   items: ProductItem[];
   children?: ReactNode;
