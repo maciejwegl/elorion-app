@@ -1,3 +1,5 @@
+![Elorion banner](docs/banner/elorion-banner.png)
+
 # Elorion
 
 Elorion is a work-in-progress online banking app. It has a React frontend, an Express API and a PostgreSQL database. The project is for learning and demonstration, not for handling real money or personal data.
