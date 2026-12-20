@@ -8,3 +8,13 @@ The app currently includes login and registration, a dashboard, transaction hist
 - [Architecture](docs/project/architecture.md)
 - [Getting started](docs/setup/installation.md)
 - [All documentation](docs/README.md)
+
+## License
+
+Elorion is published for educational, technical review and recruitment purposes only.
+
+You are welcome to explore the source code, study its implementation and use selected code examples for personal learning or recruitment evaluation.
+
+**Commercial use, redistribution and incorporation into other products or services are not permitted without prior written permission.**
+
+See the [LICENSE](./LICENSE.md) file for the full terms.
