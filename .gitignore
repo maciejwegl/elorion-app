@@ -10,12 +10,27 @@ coverage/
 .env
 .env.*
 !.env.example
+.envrc
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+*.cer
 
 # Logs
 *.log
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
+
+# Local databases and cookies
+*.db
+*.sqlite
+*.sqlite3
+cookies.txt
+*cookies*.txt
+*.local
 
 # Editor and operating system
 .vscode/*
@@ -26,8 +41,3 @@ Thumbs.db
 
 # Local history
 .history/
-
-# Environment variables
-.env
-.env.*
-!.env.example

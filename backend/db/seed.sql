@@ -1,13 +1,13 @@
---
+
 -- First customer test data:
 --   Customer number: 48271936
 --   Password:         Elorion!Test#2026   (Argon2id)
---   Test phone number for OTP SMS:   +48 607 234 455     (SMS Sendly API; SENDLY_API_TOKEN & OTP_HMAC_SECRET necessary)
+--   Test phone number for OTP SMS:   +48 607 234 455 
+(SMS Sendly API; SENDLY_API_TOKEN & OTP_HMAC_SECRET necessary)
 
 -- Second customer test data:
 --   Customer_number: 76329934
 --   Password: Elorion!Test#2026
---   Test phone number for OTP SMS:   +48 607 234 455
 
 BEGIN;
 
